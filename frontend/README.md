@@ -18,11 +18,12 @@
 
 ## 서버 모드
 
-- 모임, 팀원, 시간표, 공강과 장소 데이터를 TeamPlus API로 조회하고 저장합니다.
+- 이메일로 가입하거나 로그인합니다. 새 모임에는 생성자가 먼저 추가되고, 받은 초대에서 수락하거나 거절할 수 있습니다.
+- 모임, 팀원, 시간표, 공강과 장소 데이터를 TeamPlus API로 조회하고 저장합니다. 기기에 저장한 로그인 정보는 Android에서 암호화합니다.
 - 자연어 추천과 과제 공지 분석에는 백엔드의 Claude 설정이 필요합니다. 테스트 서버로도 화면을 검증할 수 있습니다.
 - 집현전과 캘린더는 외부 앱에서 이용합니다. 실제 예약은 도서관 앱에서 진행합니다.
 
-로그인·초대 수락과 사용자별 편집 권한은 서버 지원이 필요합니다.
+운영 연결은 `frontend/.env.local`의 `EXPO_PUBLIC_API_URL=https://teamplus-api-653966834470.asia-northeast3.run.app`으로 설정합니다. 주소 끝에 `/api`를 붙이지 않습니다. 자동 통합 검사는 로컬 테스트 서버에서 실행합니다.
 
 ## 설치 및 실행
 
@@ -62,7 +63,7 @@ pnpm bundle:android
 
 Windows 통합 검사는 `powershell -ExecutionPolicy Bypass -File .\Start-KWMeet.ps1 -Task check`로 실행합니다.
 
-공강 계산·예약 검증·저장소 테스트는 12개입니다. 저장소 단위 테스트에는 메모리 저장소를 사용하며 Android UI E2E 테스트는 아닙니다. Android 에뮬레이터 실행과 사용자 수동 조작을 확인했으며 실물 기기, 독립 APK, 접근성 전체 항목 및 릴리스 성능은 추가 검증 대상입니다.
+단위 테스트는 공강, 예약, 과제 진행, 공유, 인증 헤더, 권한과 세션 저장을 다룹니다. 기기별 화면 검증은 아래 작업 기록에서 확인할 수 있습니다.
 
 - [저장소 반영 시 검증 기록](docs/REPOSITORY_VALIDATION.md)
 - [앞선 개발 PC 검증 기록](TEST_REPORT.md): 2026-11-01 시점의 기록입니다. 당시의 미업로드 상태·개인 PC 경로는 역사적 기록입니다.
@@ -87,9 +88,11 @@ licenses/            외부 라이선스 원문
 
 시연 모드의 시간표 수정은 화면 → `AppProvider.update()` → `LocalRepository.save()` → AsyncStorage 순서로 반영됩니다. 공강은 `availability()`와 `rankedAvailability()`로 계산하고, 예약은 `book()`에서 검증한 뒤 상태에 반영합니다. `cancel()`은 기록을 남긴 채 취소 상태로 바꿉니다.
 
-`ownerId`, `inviteCode`, 선택적 `userId`는 확장을 위한 필드입니다. 인증·권한 검사나 초대 기능은 연결하지 않았습니다. `StoragePort`는 키-값 저장 인터페이스이며 완성된 서버 API 명세는 아닙니다. 여러 기기의 동시 예약에는 별도의 서버 검증·트랜잭션이 필요합니다.
+서버 모드의 `AuthProvider`는 세션을 복원하고, `createApi()`는 서버 요청에 인증 헤더를 붙입니다. `canEditMember()`와 `canRemoveMember()`는 서버 권한에 맞춰 다른 계정의 시간표 편집과 팀원 삭제 버튼을 제어합니다. 기기 내 시연 모드의 예약과 팀원 데이터는 로컬 저장소에 보관합니다.
 
 ## 작업보고서
+
+[11-29 인증·초대 및 Android 검증](docs/AUTH_VALIDATION_2026-11-29.md)에서 실제 Claude, 캘린더·도서관 연결, 화면 캡처와 구조도를 확인할 수 있습니다.
 
 [공강 시뮬레이션·과제 타임라인·공유 구현과 검증](docs/COLLABORATION_FEATURES.md)에서 추가 기능의 화면 흐름, 주요 함수와 테스트 방법을 확인할 수 있습니다.
 

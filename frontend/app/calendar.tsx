@@ -8,6 +8,8 @@ import { calendarTimes } from '../src/domain/apiDates';
 import { hourLabel } from '../src/domain/model';
 import { useTask } from '../src/state/apiHooks';
 
+const FLAG_ACTIVITY_NEW_TASK = 0x10000000;
+
 export default function CalendarEvent() {
   const { place, date, hour } = useLocalSearchParams<{ place?: string; date?: string; hour?: string }>();
   const task = useTask();
@@ -25,6 +27,8 @@ export default function CalendarEvent() {
           await startActivityAsync('android.intent.action.INSERT', {
             data: 'content://com.android.calendar/events',
             type: 'vnd.android.cursor.dir/event',
+            // Keep the external editor separate from KW Meet's task if it crashes.
+            flags: FLAG_ACTIVITY_NEW_TASK,
             extra: { title, eventLocation: eventPlace, description: desc, beginTime: eventTimes.start, endTime: eventTimes.end },
           });
           return;
@@ -42,8 +46,8 @@ export default function CalendarEvent() {
     <Card><T bold>{title}</T><T>{date} · {hourLabel(Number(hour))} (한국 시간)</T><T>{place}</T></Card>
     <T muted>캘린더에서 일정을 확인한 뒤 저장해 주세요.</T>
     <RequestFeedback loading={task.busy} error={task.error}/>
-    <Button disabled={task.busy} onPress={() => addEvent()}>일정 추가</Button>
-    <Button variant="outline" disabled={task.busy} onPress={() => addEvent(true)}>Google 캘린더 열기</Button>
+    <Button disabled={task.busy} onPress={() => addEvent(true)}>Google 캘린더 열기</Button>
+    {Platform.OS === 'android' && <Button variant="outline" disabled={task.busy} onPress={() => addEvent()}>기기 캘린더로 열기</Button>}
     <Button variant="outline" disabled={task.busy} onPress={() => router.back()}>나중에 하기</Button>
   </Screen>;
 }

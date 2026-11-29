@@ -1,6 +1,7 @@
 """Loopback verification server. Uses the real API and an isolated SQLite DB."""
 
 import os
+import re
 import sys
 from datetime import timedelta
 from pathlib import Path
@@ -16,10 +17,22 @@ from app.ai.schemas import (
     ParsedConditions,
     RecommendationReasons,
 )
-from app.deps import get_llm
+from app.deps import get_llm, get_mailer
 from app.main import app
+from app.services.mail import MemoryMailer
 from app.timeutil import today_kst
 from tests.fakes import FakeLLM
+
+mailer = MemoryMailer()
+app.dependency_overrides[get_mailer] = lambda: mailer
+
+
+@app.get('/__test__/reset-code', include_in_schema=False)
+def reset_code(email: str):
+    # This route exists only in this isolated loopback fixture, never app.main.
+    messages = [mail for mail in mailer.sent if mail.to == email and '인증 코드' in mail.subject]
+    matches = re.findall(r'\b\d{6}\b', messages[-1].body) if messages else []
+    return {'code': matches[0] if matches else None}
 
 
 def conditions(_system: str, user: str):

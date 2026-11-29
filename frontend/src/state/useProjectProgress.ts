@@ -3,12 +3,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ProgressRepository, progressStorageKey } from '../data/progressRepository';
 import { errorMessage } from '../data/api';
 import { ProjectProgress, StageProgress } from '../domain/collaboration';
+import { useAuth } from './AuthProvider';
 
 const repository = new ProgressRepository(AsyncStorage);
 const scope = process.env.EXPO_PUBLIC_API_URL?.trim() || 'device';
 
 export function useProjectProgress(groupId: string, assignmentId: number) {
-  const key = progressStorageKey(scope, groupId, assignmentId);
+  const { session } = useAuth();
+  const accountScope = scope === 'device' ? scope : `${scope}:user:${session?.user.id ?? 'anonymous'}`;
+  const key = progressStorageKey(accountScope, groupId, assignmentId);
   const [state, setState] = useState<{ key: string; progress?: ProjectProgress; error?: string; saveError?: string; saving: boolean }>({ key, saving: false });
   const current = useRef<{ key: string; progress: ProjectProgress } | null>(null);
   const revision = useRef(0);

@@ -9,13 +9,18 @@ import { RequestFeedback } from '../../src/components/ApiUi';
 import { useGroup, useTask } from '../../src/state/apiHooks';
 import { SlotKey } from '../../src/domain/model';
 import { useTheme } from '../../src/theme/theme';
+import { useAuth } from '../../src/state/AuthProvider';
+import { canEditMember, joinedMembers } from '../../src/domain/auth';
 export default function Timetable() {
+  const { session } = useAuth();
   const { id } = useLocalSearchParams<{ id: string }>(); const { update } = useApp(); const { colors: c } = useTheme();
   const { group, loading, error, reload } = useGroup(id);
   const task = useTask();
   const [failedSlot, setFailedSlot] = useState<{ memberId: string; busy: SlotKey[] }>();
   const [memberId, setMemberId] = useState<string>();
-  const member = group?.members.find(m => m.id === memberId) ?? group?.members[0];
+  const members = group ? joinedMembers(group) : [];
+  const member = members.find(m => m.id === memberId) ?? members.find(m => m.userId === session?.user.id) ?? members[0];
+  const editable = !api || !!member && canEditMember(member, session?.user.id);
   if (api && (loading || error)) return <Screen back title="시간표"><RequestFeedback loading={loading} error={error} retry={reload}/></Screen>;
   if (!group || !member) return <Screen back title="시간표"><Empty title="모임이 없어요" description="홈에서 모임을 먼저 만들어 주세요."/></Screen>;
   function saveSlot(change: { memberId: string; busy: SlotKey[] }) {
@@ -29,7 +34,7 @@ export default function Timetable() {
     });
   }
   function toggle(key: SlotKey) {
-    if (!member || task.busy || failedSlot) return;
+    if (!member || !editable || task.busy || failedSlot) return;
     const busy = member.busy.includes(key) ? member.busy.filter(value => value !== key) : [...member.busy, key];
     if (api) saveSlot({ memberId: member.id, busy });
     else update(data => ({
@@ -41,9 +46,10 @@ export default function Timetable() {
     }));
   }
   return <Screen back title="우리의 일주일" eyebrow="WEEKLY TIMETABLE"><T muted>수업이 있는 칸을 눌러 채워 주세요.{'\n'}매주 반복되는 학기 시간표입니다.</T>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>{group.members.map(m => <Chip key={m.id} label={m.name || '팀원'} selected={m.id === member.id} onPress={() => setMemberId(m.id)}/>)}</ScrollView>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>{members.map(m => <Chip key={m.id} label={m.name || '팀원'} selected={m.id === member.id} onPress={() => setMemberId(m.id)}/>)}</ScrollView>
+    {!editable && <T muted>다른 계정 팀원의 시간표는 조회만 할 수 있어요.</T>}
     <View style={{ gap: 18 }}><T size={13} bold>{member.name || '팀원'}의 시간표 <T size={12} muted>· {member.busy.length}개 수업 블록</T></T>
-      <TimetableGrid cell={key => ({ label: member.busy.includes(key) ? '수업' : '공강', background: member.busy.includes(key) ? c.soft : c.surface, textColor: member.busy.includes(key) ? c.primary : c.muted, selected: member.busy.includes(key), description: member.busy.includes(key) ? '수업 있음, 누르면 공강' : '공강, 누르면 수업 있음' })} onPress={toggle}/>
+      <TimetableGrid disabled={!editable || task.busy || !!failedSlot} cell={key => ({ label: member.busy.includes(key) ? '수업' : '공강', background: member.busy.includes(key) ? c.soft : c.surface, textColor: member.busy.includes(key) ? c.primary : c.muted, selected: member.busy.includes(key), description: member.busy.includes(key) ? '수업 있음, 누르면 공강' : '공강, 누르면 수업 있음' })} onPress={toggle}/>
     </View><T size={12} muted>버건디 칸은 수업, 빈 칸은 공강입니다. 1–6교시는 각각 90분이며 {api ? '서버에' : '기기에'} 자동 저장돼요.</T>
     <RequestFeedback loading={task.busy} error={task.error} retry={failedSlot ? () => saveSlot(failedSlot) : undefined}/>
     {failedSlot && !task.busy && <Button variant="ghost" onPress={() => { setFailedSlot(undefined); task.clearError(); reload(); }}>서버 시간표 다시 불러오기</Button>}

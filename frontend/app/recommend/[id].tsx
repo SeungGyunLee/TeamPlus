@@ -7,6 +7,7 @@ import { DataSource, DateChoices, RequestFeedback } from '../../src/components/A
 import { Button, Card, Empty, Field, Screen, T } from '../../src/components/ui';
 import { kstDateAt, recommendationRangeError } from '../../src/domain/apiDates';
 import { useGroup, useTask } from '../../src/state/apiHooks';
+import { joinedMembers } from '../../src/domain/auth';
 import { useRecommendation } from '../../src/state/RecommendationProvider';
 
 const sample = '3명 모두 참석할 수 있고 콘센트가 있는 조용한 장소 추천해 줘.';
@@ -67,7 +68,7 @@ export default function Recommend() {
       : group.loading || group.error ? <RequestFeedback loading={group.loading} error={group.error} retry={group.reload}/>
       : !group.group ? <Empty title="모임을 찾을 수 없어요" description="홈에서 모임을 선택해 주세요."/>
       : <>
-        <T muted>{group.group.name} · 팀원 {group.group.members.length}명</T>
+        <T muted>{group.group.name} · 팀원 {joinedMembers(group.group).length}명</T>
         {stageName && <T size={13}>회의 단계 · {stageName}</T>}
         <Field multiline maxLength={500} editable={!task.busy} accessibilityLabel="추천 조건" placeholder={sample} value={text}
           onChangeText={value => { setText(value); resetInterpretation(); }} style={{ minHeight: 108, textAlignVertical: 'top' }}/>

@@ -1,4 +1,6 @@
 import type { Day, Group, Member, Place, SlotKey } from '../domain/model';
+import type { AuthSession, AuthUser, Invite } from '../domain/auth';
+import { authRuntime } from './authRuntime';
 
 export interface AvailabilityBlock {
   key: SlotKey;
@@ -35,7 +37,7 @@ export interface RoomAvailability {
   roomName: string;
   capacity: number;
   fitsGroup: boolean | null;
-  slots: { hour: number; label: string; state: 'past' | 'mine' | 'occupied' | 'group_conflict' | 'available'; selectable: boolean }[];
+  slots: { hour: number; label: string; state: 'past' | 'occupied' | 'available'; selectable: boolean }[];
 }
 
 export interface Conditions {
@@ -111,14 +113,15 @@ function detailMessage(payload: unknown): string | undefined {
   if (Array.isArray(payload.detail)) return '입력한 값과 날짜 범위를 확인해 주세요.';
 }
 
-type RequestOptions = { method?: string; body?: object; signal?: AbortSignal };
+type RequestOptions = { method?: string; body?: object; signal?: AbortSignal; publicAuth?: boolean };
 type MemberInput = { name?: string; busy?: SlotKey[] };
 const segment = encodeURIComponent;
 
-export function createApi(baseUrl: string) {
+export function createApi(baseUrl: string, auth?: { getToken: () => string | null; unauthorized?: (token: string) => void }) {
   async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
     if (!/^https?:\/\//i.test(baseUrl)) throw new ApiError('EXPO_PUBLIC_API_URL에 http 또는 https 서버 주소를 설정해 주세요.');
     const controller = new AbortController();
+    const token = options.publicAuth ? null : auth?.getToken();
     const abort = () => controller.abort();
     options.signal?.addEventListener('abort', abort, { once: true });
     if (options.signal?.aborted) abort();
@@ -126,13 +129,16 @@ export function createApi(baseUrl: string) {
     try {
       const response = await fetch(baseUrl.replace(/\/+$/, '') + '/api' + path, {
         method: options.method ?? 'GET',
-        headers: options.body ? { 'Content-Type': 'application/json', Accept: 'application/json' } : { Accept: 'application/json' },
+        headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}) },
         body: options.body ? JSON.stringify(options.body) : undefined,
         signal: controller.signal,
       });
       if (response.status === 204) return undefined as T;
       const payload: unknown = await response.json().catch(() => null);
-      if (!response.ok) throw new ApiError(detailMessage(payload) ?? `서버 요청에 실패했어요. (HTTP ${response.status})`, response.status);
+      if (!response.ok) {
+        if (response.status === 401 && token) auth?.unauthorized?.(token);
+        throw new ApiError(detailMessage(payload) ?? `서버 요청에 실패했어요. (HTTP ${response.status})`, response.status);
+      }
       if (payload === null) throw new ApiError('서버 응답 형식을 읽을 수 없어요.');
       return payload as T;
     } catch (error) {
@@ -150,6 +156,18 @@ export function createApi(baseUrl: string) {
   const member = (groupId: string, id: string) => group(groupId) + '/members/' + segment(id);
   const assignment = (groupId: string, id: number) => group(groupId) + '/assignments/' + id;
   return {
+    checkEmail: (email: string) => request<{ email: string; exists: boolean }>('/auth/check-email', { method: 'POST', body: { email }, publicAuth: true }),
+    signup: (email: string, password: string, passwordConfirm: string, nickname: string) => request<AuthSession>('/auth/signup', { method: 'POST', body: { email, password, passwordConfirm, nickname }, publicAuth: true }),
+    login: (email: string, password: string) => request<AuthSession>('/auth/login', { method: 'POST', body: { email, password }, publicAuth: true }),
+    logout: () => request<void>('/auth/logout', { method: 'POST' }),
+    me: () => request<AuthUser>('/auth/me'),
+    updateMe: (nickname: string) => request<AuthUser>('/auth/me', { method: 'PATCH', body: { nickname } }),
+    requestPasswordReset: (email: string) => request<{ message: string }>('/auth/password-reset/request', { method: 'POST', body: { email }, publicAuth: true }),
+    confirmPasswordReset: (email: string, code: string, newPassword: string, newPasswordConfirm: string) => request<AuthSession>('/auth/password-reset/confirm', { method: 'POST', body: { email, code, newPassword, newPasswordConfirm }, publicAuth: true }),
+    invites: (signal?: AbortSignal) => request<Invite[]>('/invites', { signal }),
+    invite: (id: string, email: string) => request<Member>(group(id) + '/invites', { method: 'POST', body: { email } }),
+    acceptInvite: (memberId: string) => request<Group>('/invites/' + segment(memberId) + '/accept', { method: 'POST' }),
+    declineInvite: (memberId: string) => request<void>('/invites/' + segment(memberId) + '/decline', { method: 'POST' }),
     groups: (signal?: AbortSignal) => request<Group[]>('/groups', { signal }),
     group: (id: string, signal?: AbortSignal) => request<Group>(group(id), { signal }),
     createGroup: (name: string, memberNames: readonly string[]) => request<Group>('/groups', { method: 'POST', body: { name, memberNames } }),
@@ -179,6 +197,6 @@ export function createApi(baseUrl: string) {
   };
 }
 
-const apiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
-export const api = apiUrl ? createApi(apiUrl) : null;
+export const apiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+export const api = apiUrl ? createApi(apiUrl, authRuntime) : null;
 export const usesTestAi = !!api && process.env.EXPO_PUBLIC_TEST_AI === '1';

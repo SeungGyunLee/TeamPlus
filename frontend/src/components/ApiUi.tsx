@@ -15,7 +15,7 @@ export function RequestFeedback({ loading, error, retry }: { loading?: boolean; 
 }
 
 export function DateChoices({ label, value, onChange, minimum }: { label: string; value: string; onChange: (value: string) => void; minimum?: string }) {
-  const dates = Array.from({ length: 30 }, (_, index) => kstDateAt(index)).filter(date => !minimum || date >= minimum);
+  const dates = Array.from({ length: 7 }, (_, index) => kstDateAt(index)).filter(date => !minimum || date >= minimum);
   return <View style={{ gap: 8 }}><T bold>{label} · {value}</T>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
       {dates.map(date => <Chip key={date} label={date.slice(5)} accessibilityLabel={label + ' ' + date} selected={date === value} onPress={() => onChange(date)}/>)}

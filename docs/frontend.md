@@ -36,7 +36,7 @@ React Native 0.86.3, React 19.2.3, TypeScript, Expo SDK 57, Expo Router, NativeW
 
 [#4](https://github.com/SeungGyunLee/TeamPlus/pull/4)의 홈·탭·모임·팀원·주간 시간표·공통 공강·공간 탐색과 기존 테마를 재사용합니다. 가상 예약은 서버 주소를 비운 기기 내 시연 모드에서 이용할 수 있습니다. 서버 모드는 공식 도서관 앱 이동을 사용합니다.
 
-이번 작업은 기존 운영 화면의 서버 연동과 자연어 추천, 과제 공지 분석, 외부 앱 이동을 추가했습니다. 새 모임은 건우·승균·휘서로 생성하고, 서버 모드에서는 팀원 수를 1~12명으로 제한합니다.
+서버 모드에서는 가입·로그인 후 모임 기능을 이용합니다. 새 모임 생성 시 `memberNames: []`를 보내며 서버가 생성자를 첫 팀원으로 등록합니다. 초대를 수락한 계정만 공강 계산에 포함됩니다. 기기 내 시연 모임은 건우·승균·휘서로 시작합니다.
 
 ## 백엔드 API
 
@@ -44,6 +44,9 @@ React Native 0.86.3, React 19.2.3, TypeScript, Expo SDK 57, Expo Router, NativeW
 
 | 화면 | 메서드·경로 | 주요 전송 및 화면 처리 |
 |---|---|---|
+| 로그인·프로필 | POST `/auth/check-email`, `/auth/signup`, `/auth/login`, `/auth/logout`, GET/PATCH `/auth/me` | 이메일에 따라 로그인·가입 분기, 세션 복원과 닉네임 저장 |
+| 비밀번호 찾기 | POST `/auth/password-reset/request`, `/auth/password-reset/confirm` | 코드 발급·확인 및 새 비밀번호 입력 |
+| 이메일 초대 | POST `/groups/{id}/invites`, GET `/invites`, POST `/invites/{id}/accept`, `/invites/{id}/decline` | 초대 발송, 받은 초대 조회, 수락·거절 |
 | 홈·모임 관리 | GET/POST `/groups`, GET/PATCH/DELETE `/groups/{id}` | `name`, `memberNames`로 생성, 새 ID로 상세 이동 |
 | 팀원 | POST `/groups/{id}/members`, PATCH/DELETE `/groups/{id}/members/{memberId}` | 이름 또는 `busy` 전체 목록 전송 후 서버 상세 갱신 |
 | 공강 | GET `/groups/{id}/availability` | `fullCount`, `blocks`, `level`, 참석자 ID를 기존 그리드에 매핑 |
@@ -54,11 +57,11 @@ React Native 0.86.3, React 19.2.3, TypeScript, Expo SDK 57, Expo Router, NativeW
 | 과제 | GET/POST `/groups/{id}/assignments`, GET `/groups/{id}/assignments/{assignmentId}` | `title`과 `noticeText` 전송, 목록과 단계 상세 조회 |
 | 마감일 | PUT `/groups/{id}/assignments/{assignmentId}/deadline` | `finalDeadline` 제출 후 날짜 범위 재조회 |
 
-`busy`의 `0-0`은 월요일 1교시입니다. 추천은 한국 시간으로 오늘부터 29일 뒤까지 선택할 수 있습니다. API의 `detail`을 오류 메시지로 표시하고 입력을 유지합니다. 서버 요청 중 같은 화면의 변경을 중복 실행하지 않도록 제어합니다. HTTP 422와 Claude 미설정 503에는 원인에 맞는 안내를 표시합니다.
+`busy`의 `0-0`은 월요일 1교시입니다. 추천은 한국 시간으로 오늘부터 6일 뒤까지 선택할 수 있습니다. 과제 단계 권장 기간이 이 범위와 겹치면 서버가 추천 날짜를 잘라 계산합니다. 집현전 11개 호실의 시간 상태는 `past`, `occupied`, `available`로 표시합니다. API의 `detail`을 오류 메시지로 표시하고 입력을 유지합니다. 서버 요청 중 같은 화면의 변경을 중복 실행하지 않도록 제어합니다. HTTP 422와 Claude 미설정 503에는 원인에 맞는 안내를 표시합니다.
 
 ## 상태 관리와 저장
 
-`EXPO_PUBLIC_API_URL` 설정 시 모임·팀원·시간표는 서버 원본을 사용합니다. 화면 복귀와 저장 후 서버를 다시 조회하며, 다른 화면으로 이동하면 진행 중인 조회를 취소합니다. 추천 응답은 메모리에 보관하여 결과와 상세가 같은 응답을 참조합니다. 앱을 다시 시작한 뒤에는 새로 추천을 요청해야 합니다.
+`EXPO_PUBLIC_API_URL` 설정 시 모임·팀원·시간표는 서버 원본을 사용합니다. 가입·로그인 뒤 `Authorization: Bearer` 헤더로 인증합니다. Android의 세션은 SecureStore에 서버 주소별로 보관하고, 재실행 시 `/auth/me`로 유효성을 확인합니다. 추천 응답은 계정별 화면 세션에 보관하며 앱을 다시 시작한 뒤에는 새로 요청합니다.
 
 기존 AsyncStorage 데이터는 기기 내 시연 모드에 남아 있고 테마 설정은 두 모드에서 사용합니다. 서버 연결 오류는 화면에 표시합니다. 기존 기기 데이터를 새 서버 DB로 가져오려면 별도 이전 절차가 필요합니다.
 
@@ -76,9 +79,9 @@ $env:TEAMPLUS_TEST_AI = '1'
 python -m uvicorn fixture_server:app --app-dir ../frontend/tests --host 127.0.0.1 --port 8000
 ```
 
-별도 터미널에서 같은 명령으로 `TEAMPLUS_TEST_AI=0`과 포트 `8001`을 사용하면 Claude 미설정 오류를 재현할 수 있습니다. 프론트에서 `pnpm typecheck`, `pnpm test`, `pnpm exec tsx tests/api.integration.ts`, `pnpm bundle:android`를 실행합니다.
+별도 터미널에서 같은 명령으로 `TEAMPLUS_TEST_AI=0`과 포트 `8001`을 사용하면 Claude 미설정 오류를 재현할 수 있습니다. 프론트에서 `pnpm typecheck`, `pnpm test`, `pnpm exec tsx tests/api.integration.ts`, `pnpm bundle:android`를 실행합니다. 통합 검사는 두 로컬 서버에서 테스트 계정을 만들며 루프백 주소만 허용합니다.
 
-| 검사 | 결과 |
+| 2026-11-14 당시 검사 | 결과 |
 |---|---|
 | TypeScript | 통과 |
 | Oxlint 기본 정확성 규칙, 테스트 도구 Ruff | 통과 |
@@ -94,6 +97,6 @@ python -m uvicorn fixture_server:app --app-dir ../frontend/tests --host 127.0.0.
 
 ## 미구현과 후속 작업
 
-인증, 초대 수락, 계정 연결과 개인별 편집 권한은 서버 지원이 필요합니다. 실제 집현전 예약 및 완료 상태는 중앙도서관 앱에서 처리합니다. 기기 검증에서는 설치된 도서관 앱 열기, 캘린더 양식의 KST 날짜·위치, AI 입력부터 결과까지의 터치를 확인합니다. 배포 서버와 Claude 키가 준비되면 실제 응답과 장애 복구를 확인합니다.
+실제 집현전 예약과 완료 상태는 중앙도서관 앱에서 처리합니다. Google 캘린더는 일정 작성 양식으로 이동하며 사용자가 계정을 선택하고 저장합니다. 운영 비밀번호 찾기 메일은 메일 발송 설정 이후에 실제 수신을 확인할 수 있습니다.
 
 이번 개발 이슈와 PR은 [개발 이력](frontend-changelog.md)에서 확인할 수 있습니다.

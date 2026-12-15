@@ -117,7 +117,11 @@ def send_safely(mailer: Mailer, mail: Mail) -> None:
     try:
         mailer.send(mail)
     except Exception as e:  # SMTP 오류 종류가 다양해서 전부 잡는다
-        log.error("메일 발송 실패 (%s): %s", e.__class__.__name__, mail.subject)
+        reason = str(e).replace(mail.to, "<받는 사람>")  # 받는 주소는 로그에 남기지 않는다
+        log.error("메일 발송 실패 (%s: %s): %s", e.__class__.__name__, reason, mail.subject)
+    else:
+        if not isinstance(mailer, ConsoleMailer):
+            log.warning("메일 발송 완료: %s", mail.subject)
 
 
 # ---------- 메일 내용 ----------

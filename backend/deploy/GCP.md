@@ -158,7 +158,53 @@ gcloud run deploy teamplus-api --image=$IMAGE --region=$REGION
 gcloud run services logs read teamplus-api --region=$REGION --limit=50
 ```
 
-비밀번호 찾기 메일은 `MAIL_BACKEND=console`이면 보내지 않고 이 로그에 인증 코드가 찍힌다. 실제 메일을 보내려면 `SMTP_*` 값을 넣고 `MAIL_BACKEND=smtp`로 바꾼다. 이때 메일은 응답 뒤에 보내므로 `--no-cpu-throttling`을 같이 주는 게 안전하다(대신 서버가 켜져 있는 시간만큼 과금).
+비밀번호 찾기·초대 메일은 `MAIL_BACKEND=console`이면 **보내지 않고** 이 로그에 내용(인증 코드 포함)만 찍힌다. 실제로 보내려면 아래 "실제 메일 보내기"를 한다.
+
+## 실제 메일 보내기 (Gmail)
+
+`MAIL_BACKEND=console`인 동안은 앱에서 "인증 코드를 보냈어요"가 떠도 메일함에는 아무것도 오지 않는다. 팀용 Gmail 계정으로 실제 발송을 켠다.
+
+**① Gmail 앱 비밀번호 만들기 (브라우저)**
+1. 메일을 보낼 팀용 Gmail로 로그인 → [Google 계정 보안](https://myaccount.google.com/security)에서 **2단계 인증**을 켠다.
+2. [앱 비밀번호](https://myaccount.google.com/apppasswords)에서 이름(예: `kwmeet`)을 넣고 만들기 → 나온 **16자리**를 복사한다(창을 닫으면 다시 볼 수 없음).
+
+**② PC에서 먼저 확인 (선택, 1분)** — `backend/.env`에 아래를 넣고:
+
+```
+MAIL_BACKEND=smtp
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURITY=starttls
+SMTP_USERNAME=팀용주소@gmail.com
+SMTP_PASSWORD=16자리앱비밀번호
+MAIL_FROM=팀용주소@gmail.com
+```
+
+```powershell
+cd backend
+python scripts/send_test_mail.py 내주소@gmail.com    # "보냈어요"가 나오고 메일이 오면 설정이 맞다
+```
+
+**③ 운영 서버에 적용** (3단계의 `Set-Secret` 함수를 먼저 붙여 넣는다)
+
+```powershell
+Set-Secret teamplus-smtp-password "16자리앱비밀번호"
+gcloud run services update teamplus-api --region=$REGION `
+  --update-secrets="SMTP_PASSWORD=teamplus-smtp-password:latest" `
+  --update-env-vars="MAIL_BACKEND=smtp,SMTP_HOST=smtp.gmail.com,SMTP_PORT=587,SMTP_SECURITY=starttls,SMTP_USERNAME=팀용주소@gmail.com,MAIL_FROM=팀용주소@gmail.com"
+```
+
+**④ 확인**: 앱이나 `/docs`에서 비밀번호 찾기를 요청한 뒤 로그를 본다.
+
+```powershell
+gcloud run services logs read teamplus-api --region=$REGION --limit=20
+```
+
+- `메일 발송 완료` → 받은편지함, 안 보이면 **스팸함** 확인
+- `메일 발송 실패 (SMTPAuthenticationError ...)` → 앱 비밀번호가 틀림(공백 없이 16자리, 일반 비밀번호 아님)
+- `MAIL_BACKEND=console이라 ... 보내지 않아요` (서버 시작 로그) → ③이 적용되지 않음
+
+참고: Google Cloud는 25번 포트만 막고 587·465는 열려 있다. Gmail 계정 비밀번호를 바꾸면 앱 비밀번호도 취소되니 다시 만들어 ③의 `Set-Secret`만 다시 실행한다.
 
 ## 10. 시연 뒤 비용 정리
 
@@ -181,4 +227,5 @@ gcloud sql instances delete teamplus-db
 | Cloud Build가 권한 오류로 실패 | 같은 서비스 계정(`$SA`)에 `roles/artifactregistry.writer`, `roles/logging.logWriter`를 추가하거나 5단계 Docker 방식 사용 |
 | `--allow-unauthenticated`가 조직 정책 때문에 실패 | 학교 계정 프로젝트에서 생길 수 있음. 개인 Google 계정 프로젝트를 쓰거나, 배포 명령에 `--no-invoker-iam-check`를 붙인다 |
 | 호실 현황·추천이 503 `집현전 예약 현황을 불러오지 못했어요` | 학교 서버가 Google Cloud에서 오는 요청을 막는지 로그 확인. 그동안은 `RESERVATION_PROVIDER=mock` |
+| 비밀번호 찾기 메일이 안 옴 | "실제 메일 보내기" ④의 로그 확인. `console`이면 아직 발송이 꺼진 상태 |
 | 첫 요청이 몇 초 느림 | 요청이 없으면 서버가 꺼졌다가 다시 켜지기 때문. 시연 당일만 `--min-instances=1` (켜져 있는 동안 과금) |

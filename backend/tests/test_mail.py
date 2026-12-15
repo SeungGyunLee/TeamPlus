@@ -202,3 +202,97 @@ def test_smtp_mailer(monkeypatch, security, uses_ssl_class):
     sent = next(c for c in smtp.calls if c[0] == "send")
     assert sent[1] == "KW Meet <bot@example.com>" and sent[2] == "to@example.com"
     assert "모임" in sent[3] and "가입하면" in sent[4]
+
+
+# ---------- 운영(Cloud Run)에서 메일이 실제로 나가는지 ----------
+class _Broken:
+    def send(self, mail):
+        raise OSError(f"smtp down for {mail.to}")
+
+
+def test_reset_mail_is_sent_before_response(client, mailer):
+    # 응답 뒤 작업이 아니라 요청 안에서 보낸다 (Cloud Run은 응답 뒤 CPU를 거의 주지 않음)
+    from app.routers import auth as auth_router
+
+    assert not hasattr(auth_router, "BackgroundTasks")
+    signup(client, "me@example.com")
+    assert client.post(REQUEST, json={"email": "me@example.com"}).status_code == 202
+    assert len(mailer.sent) == 1
+
+
+def test_reset_answer_same_when_smtp_fails(client, caplog):
+    from app import deps
+    from app.main import app
+
+    signup(client, "me@example.com")
+    app.dependency_overrides[deps.get_mailer] = lambda: _Broken()
+    r = client.post(REQUEST, json={"email": "me@example.com"})
+    assert r.status_code == 202
+    assert "메일 발송 실패 (OSError" in caplog.text
+    assert "me@example.com" not in caplog.text  # 받는 주소는 로그에 없음
+
+
+def test_startup_warns_console_mail_on_cloud_run(monkeypatch, caplog):
+    from app.config import Settings
+    from app.main import _check_mail_settings
+
+    monkeypatch.setenv("K_SERVICE", "teamplus-api")
+    _check_mail_settings(Settings(_env_file=None, mail_backend="console"))
+    assert "실제로 보내지 않아요" in caplog.text
+
+
+def test_startup_reports_bad_smtp_settings(caplog):
+    from app.config import Settings
+    from app.main import _check_mail_settings
+
+    _check_mail_settings(Settings(_env_file=None, mail_backend="smtp"))
+    assert "메일 설정 오류" in caplog.text
+    caplog.clear()
+    _check_mail_settings(
+        Settings(
+            _env_file=None,
+            mail_backend="smtp",
+            smtp_host="smtp.gmail.com",
+            smtp_username="a@gmail.com",
+        )
+    )
+    assert "SMTP_PASSWORD가 비어" in caplog.text
+
+
+def test_send_test_mail_script(monkeypatch, capsys):
+    import importlib.util
+    from pathlib import Path
+
+    from app.config import get_settings
+
+    spec = importlib.util.spec_from_file_location(
+        "send_test_mail", Path(__file__).resolve().parents[1] / "scripts" / "send_test_mail.py"
+    )
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+
+    get_settings.cache_clear()
+    monkeypatch.setenv("MAIL_BACKEND", "console")
+    monkeypatch.setattr("sys.argv", ["send_test_mail.py", "me@example.com"])
+    assert script.main() == 0
+
+    sent = []
+    monkeypatch.setattr(SmtpMailer, "send", lambda self, mail: sent.append(mail))
+    monkeypatch.setenv("MAIL_BACKEND", "smtp")
+    monkeypatch.setenv("SMTP_HOST", "smtp.gmail.com")
+    monkeypatch.setenv("SMTP_USERNAME", "team@gmail.com")
+    monkeypatch.setenv("SMTP_PASSWORD", "app-password")
+    get_settings.cache_clear()
+    assert script.main() == 0 and sent[0].to == "me@example.com"
+    assert "app-password" not in capsys.readouterr().out
+
+    def fail(self, mail):
+        raise smtplib.SMTPAuthenticationError(535, b"bad credentials")
+
+    import smtplib
+
+    monkeypatch.setattr(SmtpMailer, "send", fail)
+    get_settings.cache_clear()
+    assert script.main() == 1
+    assert "앱 비밀번호" in capsys.readouterr().out
+    get_settings.cache_clear()

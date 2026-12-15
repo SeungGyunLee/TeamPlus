@@ -8,7 +8,7 @@
 import hmac
 from datetime import timedelta
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
@@ -162,7 +162,6 @@ def _latest_reset(db: Session, user_id: str) -> PasswordReset | None:
 )
 def request_password_reset(
     body: PasswordResetRequest,
-    background: BackgroundTasks,
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
     mailer: Mailer = Depends(get_mailer),
@@ -188,7 +187,9 @@ def request_password_reset(
             )
             db.commit()
             mail = password_reset_mail(email, code, settings.password_reset_minutes)
-            background.add_task(send_safely, mailer, mail)
+            # 응답 뒤(BackgroundTasks)에 보내면 Cloud Run은 응답 후 CPU를 거의 주지 않아
+            # 메일이 늦거나 안 나간다. 요청 안에서 보낸다 (실패해도 응답은 같음, 로그에 남김).
+            send_safely(mailer, mail)
     return MessageOut(message=MSG_RESET_SENT)
 
 

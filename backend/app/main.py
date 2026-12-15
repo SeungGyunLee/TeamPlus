@@ -15,6 +15,7 @@ from app.routers import (
     places,
     recommendations,
 )
+from app.services.mail import build_mailer
 
 
 @asynccontextmanager
@@ -34,7 +35,35 @@ async def lifespan(_: FastAPI):
             "RESERVATION_PROVIDER=jiphyeonjeon인데 JIPHYEONJEON_*_URL이 비어 있어요. "
             "호실 현황·추천이 503으로 응답합니다."
         )
+    _check_mail_settings(s)
     yield
+
+
+def _check_mail_settings(s) -> None:
+    """메일 설정 실수를 시작할 때 로그로 알려준다 (요청할 때 처음 알게 되지 않도록)"""
+    log = logging.getLogger("app")
+    if s.mail_backend == "console":
+        if os.environ.get("K_SERVICE"):
+            log.warning(
+                "MAIL_BACKEND=console이라 비밀번호 찾기·초대 메일을 실제로 보내지 않아요 "
+                "(로그에만 출력). 실제 발송은 deploy/GCP.md의 '실제 메일 보내기' 참고."
+            )
+        return
+    try:
+        build_mailer(
+            s.mail_backend,
+            host=s.smtp_host,
+            port=s.smtp_port,
+            username=s.smtp_username,
+            password=s.smtp_password,
+            sender=s.mail_from,
+            security=s.smtp_security,
+        )
+    except ValueError as e:
+        log.error("메일 설정 오류: %s", e)
+        return
+    if s.smtp_username and not s.smtp_password:
+        log.error("SMTP_USERNAME은 있는데 SMTP_PASSWORD가 비어 있어요. 메일 로그인에 실패합니다.")
 
 
 app = FastAPI(

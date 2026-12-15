@@ -8,7 +8,7 @@
 - 본인은 '나가기' 가능 (만든 사람은 나갈 수 없고 모임을 삭제해야 함)
 """
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -105,7 +105,6 @@ def delete_group(
 )
 def invite(
     body: InviteCreate,
-    background: BackgroundTasks,
     group: Group = Depends(get_group),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -130,9 +129,8 @@ def invite(
     db.commit()
     db.refresh(member)
     has_account = db.scalar(select(User.id).where(User.email == email)) is not None
-    background.add_task(
-        send_safely, mailer, invite_mail(email, user.nickname, group.name, has_account)
-    )
+    # Cloud Run에서 응답 뒤 작업은 CPU를 못 받아 메일이 안 나갈 수 있어 요청 안에서 보낸다
+    send_safely(mailer, invite_mail(email, user.nickname, group.name, has_account))
     return member
 
 

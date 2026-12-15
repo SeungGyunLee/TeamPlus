@@ -1,0 +1,47 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "'Malgun Gothic', 'Segoe UI', sans-serif"
+    fontSize: 18px
+    lineColor: "#64748b"
+  flowchart:
+    htmlLabels: false
+    nodeSpacing: 25
+    rankSpacing: 34
+    wrappingWidth: 230
+---
+flowchart TD
+  accTitle: KW Meet 11-29 인증 및 Android 검증
+  A["이메일 입력"] --> B["가입·로그인 / 세션 복원"]
+  B --> H["홈 · 모임 목록"]
+  B -.-> Z["운영 복구 메일<br/>발송 미설정"]
+  H --> I["받은 초대<br/>수락·거절 확인"]
+  I --> G["모임 · 참여 인원·권한"]
+  H --> G
+  G --> T["시간표 · 공통 공강<br/>참석자 선택"]
+  G --> P["과제 공지 분석<br/>실제 Claude 응답"]
+  P --> M["마감일·타임라인<br/>완료 체크·개인 메모"]
+  T --> Q["조건·추천 날짜 입력<br/>오늘부터 7일"]
+  M --> Q
+  Q --> R["Claude 추천 이유<br/>점수·시간·참석자"]
+  R --> D["추천 장소 상세<br/>집현전 11개 호실 · 시연 현황"]
+  D --> L["도서관 앱 미설치 안내<br/>학교 공식 페이지 이동"]
+  L -.-> L2["설치된 도서관 앱 실행<br/>실물 기기 확인 필요"]
+  L2 -.-> L3["실제 집현전 예약<br/>도서관 앱에서 처리"]
+  D --> C["일정 미리보기<br/>날짜·한국 시간·장소"]
+  C --> W["Google 캘린더<br/>페이지 이동 확인"]
+  W -.-> S["Google 로그인·양식·저장<br/>검증 보류"]
+  C --> N["기기 기본 캘린더 편집<br/>에뮬레이터에서 종료 재현"]
+  N --> Back["종료 후 KW Meet<br/>미리보기 유지"]
+  D --> Sh["모임 제안 공유 미리보기<br/>Android 공유창"]
+  M --> Sh
+
+  classDef done fill:#dcf4e6,stroke:#23835b,color:#153b2a,stroke-width:2px
+  classDef partial fill:#fff1c7,stroke:#af7b12,color:#51370a,stroke-width:2px
+  classDef failed fill:#fbe0e1,stroke:#b93e49,color:#611d21,stroke-width:2px
+  classDef external fill:#edf0f4,stroke:#788496,color:#343d4d,stroke-width:2px
+  class A,B,H,I,G,T,P,M,Q,R,D,L,C,Sh,W,Back done
+  class L2,S partial
+  class Z,N failed
+  class L3 external

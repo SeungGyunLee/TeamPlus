@@ -12,6 +12,7 @@ import { useTheme } from '../../src/theme/theme';
 import { rankedAvailability } from '../../src/domain/availability';
 import { selectedAvailability, selectedParticipants } from '../../src/domain/collaboration';
 import { DAYS, PERIODS, SlotKey } from '../../src/domain/model';
+import { joinedMembers } from '../../src/domain/auth';
 export default function Availability() {
   const { id } = useLocalSearchParams<{ id: string }>(); const { colors: c } = useTheme();
   const groupResource = useGroup(id);
@@ -19,7 +20,7 @@ export default function Availability() {
   const [selected, setSelected] = useState<SlotKey | null>(null); const [showAll, setShowAll] = useState(false);
   const [simulation, setSimulation] = useState(false);
   const [excludedIds, setExcludedIds] = useState<string[]>([]);
-  const { group } = groupResource;
+  const group = groupResource.group ? { ...groupResource.group, members: joinedMembers(groupResource.group) } : undefined;
   const failure = groupResource.error || availability.error;
   if (api && (failure || groupResource.loading || availability.loading)) return <Screen back title="공통 공강">
     <RequestFeedback loading={!failure && (groupResource.loading || availability.loading)} error={failure} retry={() => { groupResource.reload(); availability.reload(); }}/>

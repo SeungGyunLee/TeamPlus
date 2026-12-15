@@ -14,7 +14,7 @@ export function isIsoDate(date: string) {
 export function recommendationRangeError(from: string, to: string, now = new Date()) {
   if (!isIsoDate(from) || !isIsoDate(to)) return '시작일과 종료일을 선택해 주세요.';
   if (from > to) return '종료일은 시작일과 같거나 이후여야 해요.';
-  if (from < kstDateAt(0, now) || to > kstDateAt(29, now)) return '한국 시간 기준 오늘부터 30일 이내만 추천할 수 있어요.';
+  if (to < kstDateAt(0, now) || from > kstDateAt(6, now)) return '한국 시간 기준 오늘부터 7일 이내와 겹치는 기간을 선택해 주세요.';
   return null;
 }
 

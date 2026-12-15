@@ -2,18 +2,27 @@
 // Source: packages/registry/src/nativewind/components/ui/button.tsx
 // https://github.com/founded-labs/react-native-reusables
 import React from 'react';
-import { Pressable, Text } from 'react-native';
-import { cva, type VariantProps } from 'class-variance-authority';
-import { clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { Pressable, Text, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/theme';
-const buttonVariants = cva('flex-row items-center justify-center rounded-xl border px-5 py-3.5', {
-  variants: { variant: { default: 'bg-primary border-primary', outline: 'bg-transparent', ghost: 'border-transparent bg-transparent' }, size: { default: 'min-h-12', sm: 'min-h-11 px-3 py-2' } },
-  defaultVariants: { variant: 'default', size: 'default' },
-});
-export function Button({ children, variant = 'default', size, className, disabled, ...props }: React.ComponentProps<typeof Pressable> & VariantProps<typeof buttonVariants>) {
+
+type ButtonProps = Omit<React.ComponentProps<typeof Pressable>, 'style'> & {
+  variant?: 'default' | 'outline' | 'ghost';
+  size?: 'default' | 'sm';
+  style?: StyleProp<ViewStyle>;
+};
+export function Button({ children, variant = 'default', size = 'default', disabled, style, ...props }: ButtonProps) {
   const { colors: c } = useTheme();
-  return <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} {...props} className={twMerge(clsx(buttonVariants({ variant, size }), className))} style={({ pressed }) => [{ opacity: disabled ? 0.65 : pressed ? 0.72 : 1, borderColor: variant === 'outline' ? c.border : variant === 'ghost' ? 'transparent' : c.primary }]}>
+  const compact = size === 'sm';
+  return <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} {...props}
+    android_ripple={{ color: variant === 'default' ? '#FFFFFF30' : '#77334420', foreground: true }}
+    style={[{
+      flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+      minHeight: compact ? 44 : 48, paddingHorizontal: compact ? 12 : 20, paddingVertical: compact ? 8 : 14,
+      borderRadius: 12, borderWidth: 1, overflow: 'hidden',
+      opacity: disabled ? 0.65 : 1,
+      backgroundColor: variant === 'default' ? c.primary : 'transparent',
+      borderColor: variant === 'outline' ? c.border : variant === 'ghost' ? 'transparent' : c.primary,
+    }, style]}>
     {typeof children === 'string' ? <Text style={{ fontFamily: 'Pretendard-SemiBold', fontSize: 15, color: variant === 'default' ? c.onPrimary : c.primary }}>{children}</Text> : children as React.ReactNode}
   </Pressable>;
 }

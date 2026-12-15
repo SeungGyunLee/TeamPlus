@@ -1,7 +1,7 @@
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type Day = 0 | 1 | 2 | 3 | 4;
 export type SlotKey = `${Day}-${number}`;
-export interface Member { id: string; name: string; userId?: string; busy: SlotKey[] }
+export interface Member { id: string; name: string; userId?: string | null; email?: string | null; status?: 'joined' | 'invited'; busy: SlotKey[] }
 export interface Group { id: string; name: string; ownerId: string; inviteCode: string | null; members: Member[]; updatedAt: string }
 export interface Reservation { id: string; groupId: string; groupName: string; roomId: string; date: string; hour: number; status: 'active' | 'cancelled'; createdAt: string }
 export interface AppData { version: 1; seedNamesVersion?: 1 | 2; groups: Group[]; reservations: Reservation[]; theme: ThemeMode }

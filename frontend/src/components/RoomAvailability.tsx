@@ -6,7 +6,7 @@ import { useResource } from '../state/apiHooks';
 import { DateChoices, RequestFeedback } from './ApiUi';
 import { Badge, Card, Section, T } from './ui';
 
-const states = { past: '지난 시간', mine: '시연 예약', occupied: '시연 점유', group_conflict: '모임 일정 겹침', available: '시연 빈 시간' };
+const states = { past: '지난 시간', occupied: '시연 점유', available: '시연 빈 시간' };
 
 export function RoomAvailability({ placeId }: { placeId: string }) {
   const [date, setDate] = useState(kstDateAt);

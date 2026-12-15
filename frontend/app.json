@@ -17,6 +17,7 @@
     "plugins": [
       "expo-router",
       "expo-font",
+      "expo-secure-store",
       "./plugins/with-library-visibility",
       [
         "expo-navigation-bar",

@@ -52,6 +52,21 @@ class PasswordReset(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class GoogleCalendarSave(Base):
+    """사용자가 요청한 일회성 Google Calendar 저장. Google 토큰은 보관하지 않는다."""
+
+    __tablename__ = "google_calendar_saves"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    expires_at: Mapped[int] = mapped_column(Integer, index=True)
+    status: Mapped[str] = mapped_column(String(16), default="pending")
+    event: Mapped[dict | None] = mapped_column(JSON)
+    state_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
+    code_verifier: Mapped[str | None] = mapped_column(String(96))
+    event_url: Mapped[str | None] = mapped_column(Text)
+    message: Mapped[str | None] = mapped_column(Text)
+
+
 class Group(Base):
     """모임 (프론트 Group)"""
 

@@ -99,6 +99,24 @@ export interface Assignment {
   }[];
 }
 
+export interface GoogleCalendarEvent {
+  kind: 'meeting' | 'reservation';
+  location: string;
+  start: string;
+  end: string;
+}
+
+export interface GoogleCalendarRequest {
+  id: string;
+  authorizationUrl: string;
+}
+
+export interface GoogleCalendarResult {
+  status: 'pending' | 'processing' | 'saved' | 'cancelled' | 'failed' | 'expired';
+  eventUrl: string | null;
+  message: string | null;
+}
+
 export class ApiError extends Error {
   constructor(message: string, readonly status?: number) { super(message); }
 }
@@ -180,6 +198,10 @@ export function createApi(baseUrl: string, auth?: { getToken: () => string | nul
     places: (signal?: AbortSignal) => request<Place[]>('/places', { signal }),
     place: (id: string, signal?: AbortSignal) => request<Place>('/places/' + segment(id), { signal }),
     rooms: (signal?: AbortSignal) => request<ApiRoom[]>('/rooms', { signal }),
+    beginGoogleCalendarSave: (event: GoogleCalendarEvent) =>
+      request<GoogleCalendarRequest>('/calendar/google', { method: 'POST', body: event }),
+    googleCalendarSaveStatus: (id: string, signal?: AbortSignal) =>
+      request<GoogleCalendarResult>('/calendar/google/' + segment(id), { signal }),
     roomAvailability: (date: string, groupId?: string, signal?: AbortSignal) => {
       const query = new URLSearchParams({ date });
       if (groupId) query.set('groupId', groupId);
@@ -200,3 +222,4 @@ export function createApi(baseUrl: string, auth?: { getToken: () => string | nul
 export const apiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
 export const api = apiUrl ? createApi(apiUrl, authRuntime) : null;
 export const usesTestAi = !!api && process.env.EXPO_PUBLIC_TEST_AI === '1';
+export const usesGoogleCalendarSave = !!api && process.env.EXPO_PUBLIC_GOOGLE_CALENDAR_SAVE === '1';

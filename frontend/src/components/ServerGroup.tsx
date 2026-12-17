@@ -1,3 +1,5 @@
+import { GroupActions } from './GroupActions';
+import { Avatar } from './People';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
@@ -7,13 +9,13 @@ import { useAuth } from '../state/AuthProvider';
 import { canEditMember, canRemoveMember, emailError, joinedMembers } from '../domain/auth';
 import { Confirm } from './Confirm';
 import { RequestFeedback } from './ApiUi';
-import { Badge, Button, Card, Empty, Field, LinkRow, Row, Screen, Section, T } from './ui';
+import { Button, Card, Empty, Field, Row, Screen, Section, T } from './ui';
 
 function NameField({ name, label, maxLength, disabled, save }: {
   name: string; label: string; maxLength: number; disabled: boolean; save: (name: string) => void;
 }) {
   const [draft, setDraft] = useState(name);
-  return <Field style={{ flex: 1 }} value={draft} onChangeText={setDraft} accessibilityLabel={label}
+  return <Field value={draft} onChangeText={setDraft} accessibilityLabel={label}
     maxLength={maxLength} editable={!disabled} returnKeyType="done"
     onEndEditing={({ nativeEvent }) => {
       const value = nativeEvent.text.trim() || (label === '모임 이름' ? '이름 없는 모임' : '');
@@ -50,16 +52,17 @@ export function ServerGroup({ id }: { id: string }) {
   const userId = session?.user.id;
   const owner = group.ownerId === userId;
   const joined = joinedMembers(group);
-  return <Screen back title="모임 관리" eyebrow="YOUR TEAM">
+  return <Screen back title="모임 관리">
     <View style={{ gap: 9 }}><T size={12} muted>모임 이름 · 입력 후 서버에 저장</T>
       <NameField key={group.name} name={group.name} label="모임 이름" maxLength={100} disabled={task.busy} save={name => mutate(() => server.renameGroup(id, name), true)}/>
     </View>
+    <GroupActions id={id}/>
     <Section title="함께하는 사람들" extra={`${joined.length}명 참여 · ${group.members.length - joined.length}명 대기`}/>
     <Card>
       {group.members.map((member, index) => <Row key={member.id}>
-        <Badge>{String(index + 1).padStart(2, '0')}</Badge>
+        <Avatar name={member.name} index={index}/>
         <View style={{ flex: 1, gap: 5 }}><NameField key={member.name} name={member.name} label={`팀원 ${index + 1} 이름`} maxLength={50} disabled={task.busy || !canEditMember(member, userId)} save={name => mutate(() => server.updateMember(id, member.id, { name }), true)}/>
-          <T muted size={11}>{member.status === 'invited' ? '초대 대기중 · 공강 계산에서 제외' : member.userId === userId ? '나 · 참여완료' : member.userId ? '참여완료' : '계정 없는 팀원'}{member.userId === group.ownerId ? ' · 모임 관리자' : ''}</T>
+          <T muted size={11}>{member.status === 'invited' ? '초대 대기중 · 공강 계산에서 제외' : member.userId === userId ? '나 · 참여 완료' : member.userId ? '참여완료' : '계정 없는 팀원'}{member.userId === group.ownerId ? ' · 관리자' : ''}{member.status !== 'invited' && ' · 수업 ' + member.busy.length + '칸'}</T>
         </View>
         {canRemoveMember(group, member, userId) && <Button variant="ghost" size="sm" disabled={task.busy} onPress={() => setConfirm(member)} accessibilityLabel={member.name + ' 삭제'}>{member.status === 'invited' ? '초대 취소' : member.userId === userId ? '나가기' : '삭제'}</Button>}
       </Row>)}
@@ -75,10 +78,6 @@ export function ServerGroup({ id }: { id: string }) {
       }}>이메일 초대 보내기</Button>
     </Card>
     <RequestFeedback loading={task.busy} error={task.error} retry={retryEdit}/>
-    <LinkRow title="팀원별 시간표" description="월–금 · 90분 수업 블록" onPress={() => router.push({ pathname: '/timetable/[id]', params: { id } })}/>
-    <LinkRow title="공통 공강 확인" description="참석 가능한 인원이 많은 시간부터" onPress={() => router.push({ pathname: '/availability/[id]', params: { id } })}/>
-    <LinkRow title="조건으로 장소 추천" description="자연어로 조건을 입력해요" onPress={() => router.push({ pathname: '/recommend/[id]', params: { id } })}/>
-    <LinkRow title="과제 공지 분석" description="회의 단계와 권장 날짜를 확인해요" onPress={() => router.push({ pathname: '/assignments/[id]', params: { id } })}/>
     {owner && <Button variant="ghost" disabled={task.busy} onPress={() => setConfirm('group')}>모임 삭제</Button>}
     <Confirm visible={!!target} title={target === 'group' ? '모임을 삭제할까요?' : '팀원을 삭제할까요?'}
       confirmLabel={target === 'group' ? '모임 삭제' : '팀원 삭제'} onCancel={() => setConfirm(undefined)}

@@ -1,10 +1,11 @@
+import { Interior } from '../../src/components/CampusArt';
 import React, { useCallback, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
-import { ArrowUpRight, MapPin } from 'lucide-react-native';
-import { Badge, Card, Chip, Empty, Field, Row, Screen, T } from '../../src/components/ui';
+import { MapPin, Search, ChevronRight } from 'lucide-react-native';
+import { Badge, Entry, Touch, Segments, Empty, Field, Row, Screen, T } from '../../src/components/ui';
 import { api } from '../../src/data/api';
-import { DataSource, RequestFeedback } from '../../src/components/ApiUi';
+import { RequestFeedback } from '../../src/components/ApiUi';
 import { useResource } from '../../src/state/apiHooks';
 import { useApp } from '../../src/state/AppProvider';
 import { useTheme } from '../../src/theme/theme';
@@ -14,11 +15,35 @@ export default function Places() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('전체');
   const filtered = places?.filter(p => (category === '전체' || p.category === category) && `${p.name} ${p.tags.join(' ')}`.includes(query.trim()));
-  return <Screen title="머물고 싶은 공간" eyebrow="PLACES FOR YOUR TEAM"><T muted>함께 집중할 곳을 찾아보세요.{'\n'}현재는 시연용 장소 목록을 제공해요.</T><DataSource/>
-    <Field accessibilityLabel="장소 검색" placeholder="공간 이름이나 특징 검색" value={query} onChangeText={setQuery}/><Row>{['전체','교내','카페'].map(x => <Chip key={x} label={x} selected={category === x} onPress={() => setCategory(x)}/>)}</Row>
-    {error || loading ? <RequestFeedback loading={loading} error={error} retry={reload}/> : !filtered?.length ? <Empty title="일치하는 공간이 없어요" description="검색어나 분류를 바꿔 다시 찾아보세요."/> : filtered.map((p, index) => <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`${p.name} 상세 보기`} onPress={() => router.push({ pathname: '/place/[id]', params: { id: p.id } })}><Card style={{ padding: 0, overflow: 'hidden' }}>
-      <View style={{ padding: 22, backgroundColor: c.elevated, minHeight: 125, justifyContent: 'space-between' }}><Row style={{ justifyContent: 'space-between' }}><T size={11} muted style={{ letterSpacing: 2 }}>{p.category === '교내' ? 'ON CAMPUS' : 'AROUND CAMPUS'}</T><T size={36} color={c.primary} style={{ opacity: 0.5 }}>0{index + 1}</T></Row><Row style={{ justifyContent: 'space-between' }}><T size={25} bold>{p.name}</T><ArrowUpRight size={23} color={c.primary}/></Row></View>
-      <View style={{ paddingHorizontal: 20, paddingBottom: 20, gap: 14 }}><Row><MapPin size={14} color={c.muted}/><T size={12} muted style={{ flex: 1 }}>{p.location}</T></Row><Row style={{ flexWrap: 'wrap', gap: 7 }}>{p.tags.map(tag => <Badge key={tag} tone="muted">{tag}</Badge>)}</Row><T size={12} muted>최대 {p.capacity}명 · {p.reservable ? api ? '호실 정보' : '가상 예약 가능' : '공간 정보'}</T></View>
-    </Card></Pressable>)}
+  const categories = ['전체', '교내', '카페'];
+  return <Screen title="캠퍼스 공간">
+    <Row style={{ backgroundColor: c.surface, paddingHorizontal: 16, borderRadius: 18, gap: 8 }}>
+      <Search color={c.muted} size={20}/>
+      <Field accessibilityLabel="장소 검색" placeholder="공간 이름이나 특징 검색" value={query} onChangeText={setQuery}
+        style={{ flex: 1, backgroundColor: 'transparent', borderWidth: 0, paddingHorizontal: 0 }}/>
+    </Row>
+    <Segments labels={categories} index={categories.indexOf(category)} onChange={i => setCategory(categories[i]!)}/>
+    {error || loading ? <RequestFeedback loading={loading} error={error} retry={reload}/> :
+      !filtered?.length ? <Empty title="일치하는 공간이 없어요" description="검색어나 분류를 바꿔 다시 찾아보세요."/> :
+      filtered.map((place, index) => <Entry key={place.id} index={index}>
+        <Touch accessibilityLabel={place.name + ' 상세 보기'} style={{ gap: 12, paddingBottom: 8 }}
+          onPress={() => router.push({ pathname: '/place/[id]', params: { id: place.id } })}>
+          <View style={{ borderRadius: 22, aspectRatio: 2.18, overflow: 'hidden' }}>
+            <Interior place={place}/>
+            <View style={{ position: 'absolute', top: 14, left: 14, backgroundColor: c.surface, borderRadius: 24, paddingHorizontal: 12, paddingVertical: 6 }}>
+              <T size={12} bold>{place.category} · 최대 {place.capacity}명</T>
+            </View>
+          </View>
+          <View style={{ gap: 6 }}>
+            <Row><T style={{ flex: 1 }} size={21} bold>{place.name}</T>
+              {place.reservable && <T size={13} color={c.primary} bold>{api ? '호실 정보' : '가상 예약 가능'}</T>}
+              <ChevronRight color={c.primary} size={18}/>
+            </Row>
+            <Row style={{ gap: 6 }}><MapPin color={c.muted} size={15}/><T muted size={14} style={{ flex: 1 }}>{place.location}</T></Row>
+          </View>
+          <Row style={{ flexWrap: 'wrap', gap: 6 }}>{place.tags.map(tag => <Badge tone="muted" key={tag}>{tag}</Badge>)}</Row>
+        </Touch>
+      </Entry>)}
+    <T size={12} muted>장소 정보는 시연용입니다. 예약 가능 여부는 중앙도서관 앱에서 확인해 주세요.</T>
   </Screen>;
 }

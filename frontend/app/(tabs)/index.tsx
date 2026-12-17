@@ -1,8 +1,12 @@
-import React, { useCallback } from 'react';
-import { Pressable, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { View } from 'react-native';
 import { router } from 'expo-router';
-import { ArrowUpRight, Plus, UsersRound } from 'lucide-react-native';
-import { Badge, Button, Card, Empty, LinkRow, Row, Screen, Section, T } from '../../src/components/ui';
+import { ArrowRight, ArrowUpRight, CalendarDays, ChevronRight, Clock3, Mail, MapPin, Plus, Sparkles, Users } from 'lucide-react-native';
+import { Entry, Parallax, Row, Screen, Section, T, Touch } from '../../src/components/ui';
+import { Brand, People, Avatar } from '../../src/components/People';
+import { CampusArt, Interior } from '../../src/components/CampusArt';
+import { radius } from '../../src/theme/theme';
+import { hourLabel, ROOMS, type Reservation } from '../../src/domain/model';
 import { useApp } from '../../src/state/AppProvider';
 import { useTheme } from '../../src/theme/theme';
 import { rankedAvailability } from '../../src/domain/availability';
@@ -15,12 +19,22 @@ import { useAuth } from '../../src/state/AuthProvider';
 
 export default function Home() {
   const { session } = useAuth();
-  const { data, update } = useApp(); const { colors: c } = useTheme();
+  const { data, update, repository } = useApp(); const { colors: c } = useTheme();
   const list = useResource(useCallback(signal => api?.groups(signal), []));
   const task = useTask();
   const groups = api ? list.value ?? [] : data?.groups ?? [];
   const recent = groups.reduce<Group | undefined>((latest, group) =>
     !latest || group.updatedAt > latest.updatedAt ? group : latest, undefined);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const next = api ? undefined : data?.reservations.filter(item =>
+    item.status === 'active' && startsAt(item) + 3600000 > now
+  ).sort((a, b) => startsAt(a) - startsAt(b))[0];
+  const featured = groups.find(group => group.id === next?.groupId) ?? recent;
+  const spaces = useResource(useCallback(signal => api ? api.places(signal) : repository.places(), [repository]));
   function create() {
     const server = api;
     if (server) {
@@ -35,25 +49,129 @@ export default function Home() {
     update(d => ({ ...d, groups: [group, ...d.groups] }));
     router.push({ pathname: '/group/[id]', params: { id } });
   }
-  return <Screen title="KW Meet" eyebrow="CAMPUS, CONNECTED." action={<View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}><T size={13} bold color={c.primary}>KW</T></View>}>
-    <View style={{ paddingTop: 10, gap: 8 }}><T size={33} bold style={{ lineHeight: 44, letterSpacing: -1.2 }}>함께할 시간,{'\n'}머물 공간.</T><T muted>우리의 다음 모임을 가볍게 시작하세요.</T></View>
-    <DataSource/>
-    {api && <><T muted>{session?.user.nickname}님, 반가워요.</T><LinkRow title="받은 초대" description="이메일로 받은 모임 초대를 수락하거나 거절해요" onPress={() => router.push('/invites')}/></>}
+
+  const openFree = () => featured && router.push({ pathname: '/availability/[id]', params: { id: featured.id } });
+  const openPlaces = () => api && featured
+    ? router.push({ pathname: '/recommend/[id]', params: { id: featured.id } })
+    : router.push('/places');
+  const nickname = session?.user.nickname;
+  return <Screen title="KW Meet" header={<Row style={{ justifyContent: 'space-between', minHeight: 44 }}>
+    <Brand/>
+    <Row style={{ gap: 8 }}>
+      {api && <Touch accessibilityLabel="받은 초대" onPress={() => router.push('/invites')}
+        style={{ width: 44, height: 44, justifyContent: 'center', alignItems: 'center' }}>
+        <Mail size={23} strokeWidth={1.8} color={c.foreground}/>
+      </Touch>}
+      <Touch accessibilityLabel="내 설정" onPress={() => router.push('/settings')} hitSlop={5}>
+        {nickname ? <Avatar name={nickname} size={38}/> : <View style={{ padding: 10, borderRadius: 30, backgroundColor: c.soft }}><Users size={19} color={c.primary}/></View>}
+      </Touch>
+    </Row>
+  </Row>}>
     {api && <RequestFeedback loading={list.loading} error={list.error} retry={list.reload}/>}
     <RequestFeedback error={task.error}/>
-    {recent && <Pressable accessibilityRole="button" accessibilityLabel="최근 모임 공통 공강 확인" onPress={() => router.push({ pathname: '/availability/[id]', params: { id: recent.id } })}><Card style={{ backgroundColor: c.primary, borderColor: c.primary, shadowColor: c.shadow, shadowOpacity: 0.14, shadowRadius: 15, shadowOffset: { width: 0, height: 7 }, elevation: 3, gap: 24 }}>
-      <Row style={{ justifyContent: 'space-between' }}><T size={12} color={c.onPrimary} style={{ opacity: 0.85 }}>이번 주의 공통 공강</T><ArrowUpRight color={c.onPrimary} size={21}/></Row>
-      <RecentFreeCount key={recent.id} group={recent}/>
-      <Row style={{ justifyContent: 'space-between' }}><T size={13} color={c.onPrimary} style={{ flex: 1 }} numberOfLines={1}>{recent.name}</T><T size={12} color={c.onPrimary}>{joinedMembers(recent).length}명 모두 함께</T></Row>
-    </Card></Pressable>}
-    <Section title="나의 모임" extra={`${groups.length}개 모임`}/>
-    {groups.length === 0 && (!api || !!list.value) && <Empty title="첫 모임을 만들어 보세요" description={api ? '모임을 만들면 내가 첫 팀원이 됩니다. 이메일로 함께할 팀원을 초대해 보세요.' : '팀원 3명으로 시작해 인원과 이름을 자유롭게 바꿀 수 있어요.'}/>}
-    <View style={{ gap: 12 }}>{groups.map((g, i) => <Pressable key={g.id} accessibilityRole="button" accessibilityLabel={`${g.name} 관리`} onPress={() => router.push({ pathname: '/group/[id]', params: { id: g.id } })}><Card><Row style={{ justifyContent: 'space-between' }}><Badge>{String(i + 1).padStart(2, '0')} · 모임</Badge><ArrowUpRight size={18} color={c.muted}/></Row><T size={20} bold>{g.name || '이름 없는 모임'}</T><Row><UsersRound color={c.muted} size={15}/><T size={12} muted style={{ flex: 1 }} numberOfLines={1}>{joinedMembers(g).map(m => m.name || '팀원').join(' · ')}</T><T size={12} bold>{joinedMembers(g).length}명</T></Row></Card></Pressable>)}</View>
-    <Button variant="outline" disabled={task.busy} onPress={create}><Row><Plus size={18} color={c.primary}/><T color={c.primary} bold>새 모임 만들기</T></Row></Button>
-    {api && recent && <LinkRow title="조건으로 장소 추천" description="모임 시간표와 조건을 함께 확인해요" onPress={() => router.push({ pathname: '/recommend/[id]', params: { id: recent.id } })}/>}
-    <Section title="모임에 어울리는 공간"/><LinkRow title="캠퍼스 공간 둘러보기" description="집현전부터 조용한 라운지까지" arrow onPress={() => router.push('/places')}/>
-    <T size={11} muted style={{ letterSpacing: 1 }}>KW MEET · YOUR CAMPUS WORKSPACE</T>
+    {(!api || !!list.value) && <Entry>
+      <Touch disabled={task.busy} onPress={next ? () => router.push('/reservations') : featured ? openFree : create}
+        accessibilityLabel={next ? '다음 가상 예약 보기' : featured ? '최근 모임 공통 공강 확인' : '새 모임 만들기'}
+        style={{ borderRadius: radius.hero, overflow: 'hidden', backgroundColor: c.hero, minHeight: 214 }}>
+        <Parallax><CampusArt/></Parallax>
+        <View style={{ padding: 22, flexGrow: 1, justifyContent: 'space-between', gap: 16 }}>
+          <View style={{ gap: 8 }}>
+            <Row style={{ gap: 6 }}><CalendarDays size={15} color={c.tint}/><T bold size={13} color={c.tint}>
+              {next ? '다음 모임 · 가상 예약' : featured ? '최근 모임' : '모임 시작하기'}
+            </T></Row>
+            <T bold size={24} color={c.heroInk} numberOfLines={2} style={{ maxWidth: '61%' }}>
+              {featured ? featured.name || '이름 없는 모임' : '첫 모임을\n만들어 보세요'}
+            </T>
+            {featured && <Row style={{ gap: 8 }}><People members={joinedMembers(featured)} ring={c.hero} limit={3}/>
+              <T color={c.heroInk} size={13}>{joinedMembers(featured).length}명</T>
+            </Row>}
+            {next && <T color={c.heroInk} size={13}>{next.date.slice(5).replace('-', '/')} · {hourLabel(next.hour)}{'\n'}집현전 {ROOMS.find(room => room.id === next.roomId)?.name ?? next.roomId}</T>}
+            {next && <View style={{ width: '49%', height: 4, backgroundColor: '#FFFFFF44', borderRadius: 4 }}>
+              <View style={{ height: 4, borderRadius: 4, backgroundColor: c.heroInk,
+                width: `${progressPercent(next, now)}%` }}/>
+            </View>}
+          </View>
+          <Row style={{ gap: 6, alignSelf: 'flex-start', backgroundColor: c.heroInk, paddingHorizontal: 14, minHeight: 40, borderRadius: 24 }}>
+            {next ? <T size={13} bold color={c.hero}>{countdown(next, now)}</T> :
+              featured ? <RecentFreeCount group={featured}/> : <T size={14} bold color={c.hero}>새 모임 만들기</T>}
+            <ArrowRight color={c.hero} size={16}/>
+          </Row>
+        </View>
+      </Touch>
+    </Entry>}
+    {featured && <Entry index={1}><Row>
+      <QuickAction title="공통 공강" caption="시간표 맞추기" onPress={openFree}/>
+      <QuickAction place title={api ? 'AI 장소 추천' : '장소 찾기'} caption={api ? '조건으로 찾기' : '공간 둘러보기'} onPress={openPlaces}/>
+    </Row></Entry>}
+    {!!groups.length && <Entry index={2} style={{ gap: 10 }}>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Row style={{ gap: 7 }}><Section title="나의 모임"/><T size={17} bold color={c.primary}>{groups.length}</T></Row>
+        <Touch disabled={task.busy} accessibilityLabel="새 모임 만들기" onPress={create}>
+          <Row style={{ gap: 4, minHeight: 44 }}><Plus size={16} color={c.primary}/><T size={14} color={c.primary} bold>새 모임</T></Row>
+        </Touch>
+      </Row>
+      <View style={{ backgroundColor: c.surface, borderRadius: radius.card, paddingHorizontal: 16 }}>
+        {groups.map((group, i) => {
+          const members = joinedMembers(group);
+          return <Touch key={group.id} accessibilityLabel={group.name + ' 관리'}
+            onPress={() => router.push({ pathname: '/group/[id]', params: { id: group.id } })}>
+            <Row style={{ paddingVertical: 16, borderTopColor: c.border, borderTopWidth: i ? 1 : 0 }}>
+              <View style={{ flex: 1, gap: 5 }}>
+                <T size={17} bold numberOfLines={1}>{group.name || '이름 없는 모임'}</T>
+                <T size={13} muted numberOfLines={1}>{members.length}명 · {members.map(m => m.name || '팀원').join(', ')}</T>
+              </View>
+              <People members={members} limit={3}/><ChevronRight color={c.secondary} size={18}/>
+            </Row>
+          </Touch>;
+        })}
+      </View>
+    </Entry>}
+    <Entry index={3} style={{ gap: 12 }}>
+      <Touch onPress={() => router.push('/places')}><Row style={{ justifyContent: 'space-between', minHeight: 40 }}>
+        <Section title="캠퍼스 공간"/><Row style={{ gap: 2 }}><T size={13} muted>전체 보기</T><ChevronRight color={c.muted} size={16}/></Row>
+      </Row></Touch>
+      <RequestFeedback loading={spaces.loading} error={spaces.error} retry={spaces.reload}/>
+      <Row style={{ alignItems: 'flex-start' }}>
+        {spaces.value?.slice(0, 2).map(place => <Touch key={place.id} style={{ flex: 1, gap: 8 }}
+          onPress={() => router.push({ pathname: '/place/[id]', params: { id: place.id } })}>
+          <View style={{ aspectRatio: 1.5, overflow: 'hidden', borderRadius: 18 }}>
+            <Interior place={place}/>
+          </View>
+          <T bold numberOfLines={2}>{place.name}</T>
+        </Touch>)}
+      </Row>
+    </Entry>
+    <DataSource/>
   </Screen>;
+}
+
+function startsAt(item: Reservation) {
+  return new Date(item.date + 'T' + String(item.hour).padStart(2, '0') + ':00:00').getTime();
+}
+
+function progressPercent(item: Reservation, now: number) {
+  const created = Date.parse(item.createdAt);
+  if (!Number.isFinite(created)) return 0;
+  const duration = Math.max(1, startsAt(item) - created);
+  return Math.min(100, Math.max(0, 100 * (now - created) / duration));
+}
+
+function countdown(item: Reservation, now: number) {
+  const minutes = Math.ceil((startsAt(item) - now) / 60000);
+  if (minutes <= 0) return '진행 중 · 예약 보기';
+  if (minutes >= 1440) return Math.floor(minutes / 1440) + '일 후 시작';
+  return (minutes >= 60 ? Math.floor(minutes / 60) + '시간 ' : '') + (minutes % 60) + '분 후 시작';
+}
+
+function QuickAction({ place, title, caption, onPress }: { place?: boolean; title: string; caption: string; onPress: () => void }) {
+  const { colors: c } = useTheme();
+  const Icon = place ? api ? Sparkles : MapPin : Clock3;
+  const color = place ? c.pine : c.primary;
+  return <Touch onPress={onPress} style={{ flex: 1, alignSelf: 'stretch', backgroundColor: place ? c.sage : c.soft,
+    borderRadius: radius.card, padding: 16, gap: 12 }}>
+    <Row style={{ justifyContent: 'space-between' }}><Icon size={24} color={color}/><ArrowUpRight size={18} color={color}/></Row>
+    <View style={{ gap: 2 }}><T bold color={color} size={17}>{title}</T><T size={13} color={color}>{caption}</T></View>
+  </Touch>;
 }
 
 function RecentFreeCount({ group }: { group: Group }) {
@@ -62,8 +180,5 @@ function RecentFreeCount({ group }: { group: Group }) {
   const availability = useResource(useCallback(signal => api?.availability(id, signal), [id]));
   const full = api ? availability.value?.fullCount
     : rankedAvailability(group).filter(slot => slot.count === slot.total).length;
-  return <Row style={{ alignItems: 'baseline', gap: 6 }}>
-    <T size={56} bold color={c.onPrimary} style={{ lineHeight: 64 }}>{full ?? '—'}</T>
-    <T color={c.onPrimary}>{availability.error ? '공강 조회 실패' : '개의 시간'}</T>
-  </Row>;
+  return <T size={14} bold color={c.hero}>{full === undefined ? '공통 공강 확인' : '전원 공강 ' + full + '개'}</T>;
 }

@@ -7,6 +7,7 @@ interface RecommendationRun {
   from: string;
   to: string;
   response: RecommendationResponse;
+  requestedSlot?: string;
   context?: RecommendationContext;
 }
 const Context = createContext<{ result?: RecommendationRun; setResult: (result: RecommendationRun) => void } | null>(null);

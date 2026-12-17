@@ -19,22 +19,20 @@ export class LocalRepository {
     const raw = await this.storage.getItem(KEY);
     if (raw === null) return initialData();
     const data = decodeData(raw);
-    if (data.seedNamesVersion === 2) return data;
-    const originalNames: Record<string, { changed: string; original: string }> = {
-      min: { changed: '건우', original: '민서' },
-      jun: { changed: '승균', original: '준호' },
-      seo: { changed: '휘서', original: '서연' },
-    };
-    const migrated: AppData = { ...data, seedNamesVersion: 2, groups: data.groups.map(group => {
-      if (group.name === '새로운 모임' && group.members.length === 3) {
-        return { ...group, members: group.members.map((member, index) => ({ ...member, name: NEW_GROUP_MEMBER_NAMES[index]! })) };
-      }
-      // Undo the previous change to the wrong demo group, preserving custom edits.
-      if (data.seedNamesVersion === 1 && group.id === 'first-meet') {
+    if (data.seedNamesVersion === 3) return data;
+    const oldNames = data.seedNamesVersion === 1 ? ['건우', '승균', '휘서'] : ['민서', '준호', '서연'];
+    const migrated: AppData = { ...data, seedNamesVersion: 3, groups: data.groups.map(group => {
+      // Match seed members by stable ID, even if other members were removed or added.
+      if (group.id === 'first-meet') {
         return { ...group, members: group.members.map(member => {
-          const original = originalNames[member.id];
-          return original && member.name === original.changed ? { ...member, name: original.original } : member;
+          const index = ['min', 'jun', 'seo'].indexOf(member.id);
+          if (index < 0 || member.name !== oldNames[index]) return member;
+          return { ...member, name: NEW_GROUP_MEMBER_NAMES[index]! };
         }) };
+      }
+      if (data.seedNamesVersion !== 2 && group.name === '새로운 모임' && group.members.length === 3 &&
+          group.members.every((member, i) => member.name === ['나', '팀원 2', '팀원 3'][i])) {
+        return { ...group, members: group.members.map((member, i) => ({ ...member, name: NEW_GROUP_MEMBER_NAMES[i]! })) };
       }
       return group;
     }) };

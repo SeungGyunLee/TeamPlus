@@ -1,9 +1,9 @@
-import { AppData, Place } from '../domain/model';
+import { AppData, NEW_GROUP_MEMBER_NAMES, Place } from '../domain/model';
 export function initialData(): AppData {
-  return { version: 1, seedNamesVersion: 2, theme: 'light', reservations: [], groups: [{ id: 'first-meet', name: '오픈소스 프로젝트', ownerId: 'local-owner', inviteCode: null, updatedAt: '2026-11-01T00:00:00.000Z', members: [
-    { id: 'min', name: '민서', busy: ['0-0','0-1','1-2','2-3','3-0','4-4'] },
-    { id: 'jun', name: '준호', busy: ['0-0','1-1','1-2','2-4','3-2','4-3'] },
-    { id: 'seo', name: '서연', busy: ['0-1','1-2','2-0','3-4','4-0','4-3'] },
+  return { version: 1, seedNamesVersion: 3, theme: 'light', reservations: [], groups: [{ id: 'first-meet', name: '오픈소스 프로젝트', ownerId: 'local-owner', inviteCode: null, updatedAt: '2026-11-01T00:00:00.000Z', members: [
+    { id: 'min', name: NEW_GROUP_MEMBER_NAMES[0], busy: ['0-0','0-1','1-2','2-3','3-0','4-4'] },
+    { id: 'jun', name: NEW_GROUP_MEMBER_NAMES[1], busy: ['0-0','1-1','1-2','2-4','3-2','4-3'] },
+    { id: 'seo', name: NEW_GROUP_MEMBER_NAMES[2], busy: ['0-1','1-2','2-0','3-4','4-0','4-3'] },
   ] }] };
 }
 // All locations, rooms, capacities and facilities here are illustrative demo data.

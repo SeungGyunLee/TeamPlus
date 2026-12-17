@@ -10,7 +10,7 @@ export default function Invites() {
   const { session } = useAuth();
   const list = useResource(useCallback(signal => api?.invites(signal), []));
   const task = useTask();
-  return <Screen back title="받은 초대" eyebrow="JOIN YOUR TEAM">
+  return <Screen back title="받은 초대">
     <T muted>{session?.user.email}로 받은 모임 초대입니다.</T>
     <RequestFeedback loading={list.loading} error={list.error} retry={list.reload}/>
     <RequestFeedback loading={task.busy} error={task.error}/>

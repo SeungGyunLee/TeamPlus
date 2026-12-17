@@ -1,13 +1,18 @@
+import { View } from 'react-native';
+import { Brand } from '../src/components/People';
+import { CampusArt } from '../src/components/CampusArt';
+import { radius, useTheme } from '../src/theme/theme';
 import React, { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { api } from '../src/data/api';
 import { emailError, passwordError } from '../src/domain/auth';
 import { useAuth } from '../src/state/AuthProvider';
 import { useTask } from '../src/state/apiHooks';
-import { Badge, Button, Card, Field, Screen, T } from '../src/components/ui';
+import { Parallax, Button, Card, Field, Screen, T } from '../src/components/ui';
 import { DataSource, RequestFeedback } from '../src/components/ApiUi';
 
 export default function Login() {
+  const { colors: c } = useTheme();
   const auth = useAuth();
   const task = useTask();
   const [step, setStep] = useState<'email' | 'login' | 'signup' | 'reset'>('email');
@@ -45,12 +50,14 @@ export default function Login() {
       else await auth.authenticate(() => server.confirmPasswordReset(normalizedEmail, code, password, confirmation));
     });
   }
-  return <Screen title={step === 'email' ? '함께할 시간을 찾아요' : step === 'signup' ? '처음 만나 반가워요' : step === 'reset' ? '비밀번호 찾기' : '다시 만나 반가워요'} eyebrow="KW MEET · TEAMPLUS">
-    <DataSource/>
-    <T muted>광운대학교 팀 프로젝트와 모임을 위한 공간입니다.</T>
+  return <Screen title="KW Meet" header={<Brand/>}>
+    {step === 'email' ? <View style={{ borderRadius: radius.hero, overflow: 'hidden', backgroundColor: c.hero, padding: 24, minHeight: 224, justifyContent: 'center', gap: 16 }}>
+      <Parallax><CampusArt/></Parallax>
+      <T size={28} color={c.heroInk} bold>함께할 시간과{'\n'}장소를 찾아요</T>
+      <T color={c.heroInk} size={14}>팀원들의 공강부터{'\n'}캠퍼스 모임 공간까지</T>
+    </View> : <T bold size={26}>{step === 'signup' ? '처음 만나 반가워요' : step === 'reset' ? '비밀번호 찾기' : '다시 만나 반가워요'}</T>}
     {auth.notice && <Card><T accessibilityRole="alert">{auth.notice}</T><Button size="sm" variant="ghost" onPress={() => void auth.clearLocal()}>이 기기 로그인 정보 다시 지우기</Button></Card>}
     <Card>
-      <Badge>{step === 'email' ? '01 · 이메일 확인' : step === 'signup' ? '02 · 회원가입' : step === 'reset' ? '계정 복구' : '02 · 로그인'}</Badge>
       <T bold>이메일</T><Field value={email} onChangeText={setEmail} editable={step === 'email' && !task.busy} maxLength={254}
         keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" accessibilityLabel="이메일" placeholder="이메일 주소"/>
       {step !== 'email' && <>
@@ -74,6 +81,7 @@ export default function Login() {
       {step === 'login' && <Button variant="ghost" disabled={task.busy} onPress={() => changeStep('reset')}>비밀번호를 잊으셨나요?</Button>}
       {step !== 'email' && <Button variant="ghost" disabled={task.busy} onPress={() => changeStep('email')}>다른 이메일 사용</Button>}
     </Card>
+    <DataSource/>
     <T size={12} muted>{Platform.OS === 'web' ? '브라우저 미리보기의 로그인은 창을 새로 열면 다시 입력합니다.' : '로그인 정보는 이 기기의 보안 저장소에 보관됩니다.'}</T>
   </Screen>;
 }

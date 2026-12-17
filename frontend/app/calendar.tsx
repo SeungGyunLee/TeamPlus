@@ -3,7 +3,6 @@ import { useTheme } from '../src/theme/theme';
 import React, { useCallback, useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { startActivityAsync } from 'expo-intent-launcher';
 import { openBrowserAsync } from 'expo-web-browser';
 import { Button, Card, Chip, Empty, Field, Row, Screen, T } from '../src/components/ui';
 import { RequestFeedback } from '../src/components/ApiUi';
@@ -13,7 +12,6 @@ import { calendarRange, calendarTimes, kstDateAt } from '../src/domain/apiDates'
 import { hourLabel } from '../src/domain/model';
 import { useResource, useTask } from '../src/state/apiHooks';
 
-const FLAG_ACTIVITY_NEW_TASK = 0x10000000;
 type CalendarParams = { place?: string; date?: string; hour?: string; reservation?: string; roomId?: string; placeId?: string };
 
 export default function CalendarEvent() {
@@ -110,25 +108,11 @@ function CalendarActions({ kind, title, place, times, description }: {
     }
   }
 
-  async function openDevice() {
-    try {
-      await startActivityAsync('android.intent.action.INSERT', {
-        data: 'content://com.android.calendar/events',
-        type: 'vnd.android.cursor.dir/event',
-        flags: FLAG_ACTIVITY_NEW_TASK,
-        extra: { title, eventLocation: place, description, beginTime: times.start, endTime: times.end },
-      });
-    } catch {
-      await openGoogle();
-    }
-  }
-
   return <>
     {usesGoogleCalendarSave && <GoogleCalendarSave event={{
       kind, location: place, start: new Date(times.start).toISOString(), end: new Date(times.end).toISOString(),
     }}/>}
     <RequestFeedback loading={task.busy} error={task.error}/>
     <Button variant={usesGoogleCalendarSave ? "outline" : "default"} disabled={task.busy} onPress={() => void task.run(openGoogle)}>Google 캘린더에서 작성</Button>
-    {Platform.OS === 'android' && <Button variant="outline" disabled={task.busy} onPress={() => void task.run(openDevice)}>기기 캘린더로 열기</Button>}
   </>;
 }

@@ -1,4 +1,24 @@
-# KW Meet 앱 플로우
+# KW Meet 최종 기능 구조도
+
+![KW Meet 최종 기능 구조도](../frontend/docs/kw-meet-final.png)
+
+[고해상도 PNG](../frontend/docs/kw-meet-final.png) · [벡터 원본 SVG](../frontend/docs/kw-meet-final.svg)
+
+## 중앙도서관 앱 실행 검증 · 2026-12-18
+
+Android 36 에뮬레이터에 Google Play에서 광운대학교 중앙도서관 3.6을 설치했습니다. KW Meet 자체 APK의 집현전 상세에서 **집현전 실시간 현황·예약**을 한 번 눌러 도서관 앱의 로그인 화면까지 이동했습니다.
+
+| KW Meet 집현전 상세 | 중앙도서관 앱 실행 | 도서관 로그인 화면 |
+| --- | --- | --- |
+| ![현황·예약 버튼](../frontend/docs/screenshots/kw-native-before.png) | ![도서관 시작 화면](../frontend/docs/screenshots/kw-native-transition.png) | ![도서관 로그인 화면](../frontend/docs/screenshots/kw-native-after.png) |
+
+- Android 실행 기록에서 호출 앱은 `kr.kwmeet.campus`, 도착 화면은 `idoit.slpck.kwangwoon/.LoginSec`으로 확인했습니다.
+- 직접 실행 시연에는 KW Meet 자체 APK를 사용합니다. Expo Go에서는 앱이 설치된 상태에서도 Google Play로 이동했습니다. 도서관 앱과 Play 스토어가 모두 없는 환경에서는 웹 설치 페이지까지 확인했습니다.
+- KW Meet의 호실별 시간은 시연용입니다. 실제 현황 조회와 예약은 도서관 앱에서 진행합니다. 사용자가 확정한 호실과 시간을 입력하면 Google 캘린더에 저장할 수 있습니다.
+
+<details>
+<summary>2026-11-14 당시의 개발 기록 보기</summary>
+
 
 🟢 기존 시연 또는 실행 검증 완료 · 🟡 구현 후 Android 화면 검증 필요 · 🔴 미구현 · ⚪ 범위 제외 또는 외부 확인 필요
 
@@ -58,3 +78,5 @@ flowchart TD
 | 로그인·초대 수락 | 없음 | 범위 제외 | 해당 없음 | 인증·계정 연결 서버 필요 |
 
 점선은 검증 대상 앱 내부에서 완료되지 않는 설계 또는 외부 서비스 단계입니다. 초록색 홈은 기존 MVP 시연 이력을 기준으로 표시했습니다. 서버 모드의 홈 API는 HTTP로 확인했습니다.
+
+</details>

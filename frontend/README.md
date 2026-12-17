@@ -1,4 +1,10 @@
-# TeamPlus Frontend · KW Meet Android MVP
+# TeamPlus Frontend · KW Meet Android
+
+## 최종 기능 구조도 · 2026-12-18
+
+![계정과 모임 관리, 공강과 과제 분석, 추천과 공유, 중앙도서관 앱 실행 및 Google 캘린더 저장](docs/kw-meet-final.png)
+
+[원본 SVG](docs/kw-meet-final.svg) · [Android 검증 화면과 기능 범위](../docs/frontend-flow.md)
 
 서버 연동 모드와 API 검증 실행법은 [프론트엔드 개발 명세서](../docs/frontend.md)에 있습니다.
 

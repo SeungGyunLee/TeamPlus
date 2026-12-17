@@ -1,8 +1,8 @@
 # TeamPlus 프론트엔드 개발 현황 및 API 연동 명세서
 
-![구현 상태별 KW Meet 앱 플로우](assets/frontend-flow.png)
+![KW Meet 최종 기능 구조도](../frontend/docs/kw-meet-final.png)
 
-[컬러 앱 플로우와 기능별 구현 상태표](frontend-flow.md) · [PR 개발 이력](frontend-changelog.md)
+[최종 검증 결과와 Android 화면](frontend-flow.md) · [PR 개발 이력](frontend-changelog.md)
 
 ## 프로젝트 개요
 
@@ -10,7 +10,7 @@ KW Meet은 팀원의 주간 시간표를 바탕으로 모임 시간과 장소를
 
 ## 기술 스택과 디렉터리
 
-React Native 0.86.3, React 19.2.3, TypeScript, Expo SDK 57, Expo Router, NativeWind, Reanimated, AsyncStorage를 사용합니다. Android 외부 앱과 캘린더에는 Expo IntentLauncher를 사용합니다. FastAPI와 SQLite는 기존 서버 구성을 사용합니다.
+React Native 0.86.3, React 19.2.3, TypeScript, Expo SDK 57, Expo Router, NativeWind, Reanimated, AsyncStorage를 사용합니다. 중앙도서관 앱 실행에는 Expo IntentLauncher를, Google 캘린더 연동에는 OAuth와 Expo WebBrowser를 사용합니다.
 
 | 위치 | 담당 |
 |---|---|
@@ -95,8 +95,8 @@ python -m uvicorn fixture_server:app --app-dir ../frontend/tests --host 127.0.0.
 
 추가 React 분석 규칙은 기존 AppProvider 초기화, Reanimated 공유 값 갱신, 시연 예약 화면의 현재 시각 조회를 지적합니다. 이 규칙은 저장소의 필수 검사로 설정돼 있지 않습니다.
 
-## 미구현과 후속 작업
+## 최종 연동 범위
 
-실제 집현전 예약과 완료 상태는 중앙도서관 앱에서 처리합니다. Google 캘린더는 서버에 OAuth를 설정하면 기본 캘린더에 직접 저장할 수 있고, 작성 화면을 열어 저장하는 방법도 제공합니다. 운영 비밀번호 찾기 메일은 메일 발송 설정 이후에 실제 수신을 확인할 수 있습니다.
+실제 집현전 현황 확인과 예약은 중앙도서관 앱에서 처리합니다. Google 캘린더는 OAuth로 직접 저장하거나 Google 일정 작성 화면을 열 수 있습니다. 비밀번호 재설정 인증 메일 수신을 확인했습니다.
 
 이번 개발 이슈와 PR은 [개발 이력](frontend-changelog.md)에서 확인할 수 있습니다.

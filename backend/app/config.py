@@ -54,6 +54,10 @@ class Settings(BaseSettings):
     smtp_security: str = "starttls"  # starttls(587) | ssl(465) | none
     mail_from: str | None = None  # 보내는 주소. 비우면 SMTP_USERNAME
 
+    google_calendar_client_id: str | None = None
+    google_calendar_client_secret: str | None = None
+    google_calendar_redirect_uri: str | None = None
+
     # 추천에서 이 인원 수까지 빠지면 '주황', 그보다 많이 빠지면 제외
     max_missing_members: int = 1
 

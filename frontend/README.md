@@ -1,4 +1,10 @@
-# TeamPlus Frontend · KW Meet Android MVP
+# TeamPlus Frontend · KW Meet Android
+
+## 최종 기능 구조도 · 2026-12-18
+
+![계정과 모임 관리, 공강과 과제 분석, 추천과 공유, 중앙도서관 앱 실행 및 Google 캘린더 저장](docs/kw-meet-final.png)
+
+[원본 SVG](docs/kw-meet-final.svg) · [Android 검증 화면과 기능 범위](../docs/frontend-flow.md)
 
 서버 연동 모드와 API 검증 실행법은 [프론트엔드 개발 명세서](../docs/frontend.md)에 있습니다.
 
@@ -21,7 +27,12 @@
 - 이메일로 가입하거나 로그인합니다. 새 모임에는 생성자가 먼저 추가되고, 받은 초대에서 수락하거나 거절할 수 있습니다.
 - 모임, 팀원, 시간표, 공강과 장소 데이터를 TeamPlus API로 조회하고 저장합니다. 기기에 저장한 로그인 정보는 Android에서 암호화합니다.
 - 자연어 추천과 과제 공지 분석에는 백엔드의 Claude 설정이 필요합니다. 테스트 서버로도 화면을 검증할 수 있습니다.
-- 집현전과 캘린더는 외부 앱에서 이용합니다. 실제 예약은 도서관 앱에서 진행합니다.
+- **집현전 실시간 현황·예약**을 누르면 Android에서 광운대학교 중앙도서관 앱을 엽니다. 앱이 없으면 Google Play의 해당 앱으로, Play 스토어가 없으면 브라우저의 설치 페이지로 이동합니다. 설치 후 도서관 앱에서 집현전을 선택하세요. KW Meet 내부의 호실별 시간은 시연용입니다.
+- 확정한 예약을 기록할 때 TeamPlus API의 호실 목록에서 선택합니다. Google OAuth가 설정된 서버에서는 앱의 **Google 캘린더에 저장**을 누르고 권한을 허용하면 선택한 Google 계정의 기본 캘린더에 기록됩니다. 다른 환경에서도 **Google 캘린더에서 작성**으로 작성 화면을 열 수 있습니다.
+
+Google Calendar API를 사용 설정한 OAuth 웹 클라이언트의 ID, 보안 비밀번호, 승인된 리디렉션 URI를 백엔드의 `GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`, `GOOGLE_CALENDAR_REDIRECT_URI`에 설정합니다. 프론트엔드에는 `EXPO_PUBLIC_GOOGLE_CALENDAR_SAVE=1`을 설정합니다.
+
+Android 에뮬레이터로 로컬 검증할 때는 백엔드를 포트 8769에서 실행하고 `adb reverse tcp:8769 tcp:8769`를 적용합니다. 프론트엔드 API 주소에는 `http://127.0.0.1:8769`를, 서버와 Google OAuth 클라이언트 양쪽 콜백 주소에는 `http://127.0.0.1:8769/api/calendar/google/callback`을 지정합니다.
 
 운영 연결은 `frontend/.env.local`의 `EXPO_PUBLIC_API_URL=https://teamplus-api-653966834470.asia-northeast3.run.app`으로 설정합니다. 주소 끝에 `/api`를 붙이지 않습니다. 자동 통합 검사는 로컬 테스트 서버에서 실행합니다.
 

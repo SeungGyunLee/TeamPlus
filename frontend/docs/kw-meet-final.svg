@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1810" viewBox="0 0 1540 1810" font-family="Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif"><title>KW Meet 최종 기능 구조도</title><desc>회원가입과 모임 관리, 시간표와 과제 분석, 장소 추천, 공유, 중앙도서관 앱 실행 및 Google 캘린더 저장 흐름</desc>
+<rect x="0" y="0" width="1540" height="1810" rx="0" fill="#F8F7F4" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1540" height="152" rx="0" fill="#641C34" stroke="none" stroke-width="2"/>
+<text x="66" y="94" text-anchor="start" font-size="59" font-weight="bold" fill="#FFFFFF">KW Meet</text>
+<text x="386" y="91" text-anchor="start" font-size="40" font-weight="bold" fill="#FFFFFF">최종 기능 구조도</text>
+<text x="1470" y="88" text-anchor="end" font-size="25" font-weight="bold" fill="#FFDEE7">Android  ·  2026. 12. 18.</text>
+<text x="68" y="218" text-anchor="start" font-size="24" font-weight="bold" fill="#8A3450">01</text>
+<text x="125" y="218" text-anchor="start" font-size="28" font-weight="bold" fill="#252221">계정과 모임</text>
+<path d="M350 209 H1200" fill="none" stroke="#DEDCD7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="68" y="575" text-anchor="start" font-size="24" font-weight="bold" fill="#8A3450">02</text>
+<text x="125" y="575" text-anchor="start" font-size="28" font-weight="bold" fill="#252221">일정 조율과 공간 탐색</text>
+<text x="68" y="1110" text-anchor="start" font-size="24" font-weight="bold" fill="#8A3450">03</text>
+<text x="125" y="1110" text-anchor="start" font-size="28" font-weight="bold" fill="#252221">추천과 공유</text>
+<circle cx="1260" cy="206" r="15" fill="#137550"/>
+<path d="M1253 206 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1290" y="214" text-anchor="start" font-size="23" font-weight="bold" fill="#15563D">동작 확인 완료</text>
+<path d="M502 305 H548" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(554 305) rotate(-90)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M982 305 H1028" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(1034 305) rotate(-90)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M290 360 V395" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(290 401) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M770 360 V395" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(770 401) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M1250 360 V395" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(1250 401) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<rect x="78" y="250" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="110" cy="291" r="15" fill="#23855D"/>
+<path d="M103 291 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="303" y="299" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">이메일 가입·로그인</text>
+<text x="290" y="335" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">앱 실행 후 로그인 세션 복원</text>
+<rect x="558" y="250" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="590" cy="291" r="15" fill="#23855D"/>
+<path d="M583 291 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="783" y="299" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">홈 · 내 모임 목록</text>
+<text x="770" y="335" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">받은 초대 확인 및 수락·거절</text>
+<rect x="1038" y="250" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="1070" cy="291" r="15" fill="#23855D"/>
+<path d="M1063 291 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1263" y="299" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">캠퍼스 장소 탐색</text>
+<text x="1250" y="335" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">장소 목록 및 상세 정보</text>
+<rect x="78" y="405" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="110" cy="446" r="15" fill="#23855D"/>
+<path d="M103 446 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="303" y="454" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">비밀번호 찾기</text>
+<text x="290" y="490" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">재설정 인증 메일 수신 확인</text>
+<rect x="558" y="405" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="590" cy="446" r="15" fill="#23855D"/>
+<path d="M583 446 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="783" y="454" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">모임 관리</text>
+<text x="770" y="490" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">생성·수정·삭제 및 팀원 초대</text>
+<rect x="1038" y="405" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="1070" cy="446" r="15" fill="#23855D"/>
+<path d="M1063 446 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1263" y="454" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">집현전 상세</text>
+<text x="1250" y="490" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">호실 정보 및 중앙도서관 안내</text>
+<path d="M770 598 H290 V617" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(290 623) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M770 515 V617" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(770 623) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M1250 515 V617" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(1250 623) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<rect x="78" y="627" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="110" cy="668" r="15" fill="#23855D"/>
+<path d="M103 668 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="303" y="676" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">팀원 관리</text>
+<text x="290" y="712" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">참여 상태 및 편집 권한 확인</text>
+<rect x="558" y="627" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="590" cy="668" r="15" fill="#23855D"/>
+<path d="M583 668 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="783" y="676" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">Claude 과제 공지 분석</text>
+<text x="770" y="712" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">마감일 추출 및 회의 단계 제안</text>
+<rect x="1038" y="627" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="1070" cy="668" r="15" fill="#23855D"/>
+<path d="M1063 668 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1263" y="676" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">호실별 시연 시간</text>
+<text x="1250" y="712" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">11개 호실 · 날짜별 시간대 확인</text>
+<path d="M290 737 V778" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(290 784) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M290 898 V939" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(290 945) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M770 737 V778" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(770 784) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M770 898 V939" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(770 945) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M1250 737 V778" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(1250 784) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M1250 898 V939" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(1250 945) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<rect x="78" y="788" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="110" cy="829" r="15" fill="#23855D"/>
+<path d="M103 829 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="303" y="837" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">주간 시간표</text>
+<text x="290" y="873" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">팀원별 수업 시간 입력·저장</text>
+<rect x="558" y="788" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="590" cy="829" r="15" fill="#23855D"/>
+<path d="M583 829 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="783" y="837" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">내 과제 타임라인</text>
+<text x="770" y="873" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">준비물 메모 및 완료 체크</text>
+<rect x="1038" y="788" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="1070" cy="829" r="15" fill="#23855D"/>
+<path d="M1063 829 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1263" y="837" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">도서관 앱 연결</text>
+<text x="1250" y="873" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">현황·예약 버튼 선택</text>
+<rect x="78" y="949" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="110" cy="990" r="15" fill="#23855D"/>
+<path d="M103 990 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="303" y="998" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">공통 공강 확인</text>
+<text x="290" y="1034" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">참석자 선택 및 추가 공강 표시</text>
+<rect x="558" y="949" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="590" cy="990" r="15" fill="#23855D"/>
+<path d="M583 990 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="783" y="998" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">과제 진행률</text>
+<text x="770" y="1034" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">진행률 확인 및 추천 날짜 전달</text>
+<rect x="1038" y="949" width="424" height="110" rx="19" fill="#13734F" stroke="#13734F" stroke-width="2"/>
+<circle cx="1070" cy="990" r="15" fill="#189765"/>
+<path d="M1063 990 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1263" y="998" text-anchor="middle" font-size="27" font-weight="bold" fill="white">중앙도서관 앱 실행</text>
+<text x="1250" y="1034" text-anchor="middle" font-size="21" font-weight="normal" fill="#E7FFF2">설치된 앱의 로그인 화면 확인</text>
+<path d="M340 1059 V1139" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(340 1145) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M770 1059 V1139" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(770 1145) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M650 1059 V1074 H518 V1128 H395 V1139" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(395 1145) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M1462 843 H1501 V1204 H1472" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(1466 1204) rotate(90)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<rect x="78" y="1149" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="110" cy="1190" r="15" fill="#23855D"/>
+<path d="M103 1190 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="303" y="1198" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">추천 조건 입력</text>
+<text x="290" y="1234" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">자연어 조건 · 7일 범위 · 추가 질문</text>
+<rect x="558" y="1149" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="590" cy="1190" r="15" fill="#23855D"/>
+<path d="M583 1190 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="783" y="1198" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">과제 진행 공유</text>
+<text x="770" y="1234" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">완료 항목과 진행 상황 미리보기</text>
+<rect x="1038" y="1149" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="1070" cy="1190" r="15" fill="#23855D"/>
+<path d="M1063 1190 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1263" y="1198" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">Google Play 이동</text>
+<text x="1250" y="1234" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">미설치 시 공식 앱 설치 페이지</text>
+<path d="M290 1259 V1309" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(290 1315) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M770 1259 V1309" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(770 1315) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M290 1429 V1479" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(290 1485) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<rect x="78" y="1319" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="110" cy="1360" r="15" fill="#23855D"/>
+<path d="M103 1360 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="303" y="1368" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">Claude 장소 추천</text>
+<text x="290" y="1404" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">순위·점수·이유·시간·참석자</text>
+<rect x="558" y="1319" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="590" cy="1360" r="15" fill="#23855D"/>
+<path d="M583 1360 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="783" y="1368" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">Android 공유창</text>
+<text x="770" y="1404" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">공유할 앱 선택 화면 열기</text>
+<rect x="78" y="1489" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="110" cy="1530" r="15" fill="#23855D"/>
+<path d="M103 1530 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="303" y="1538" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">추천 장소 상세</text>
+<text x="290" y="1574" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">호실·수용 인원·소음·콘센트</text>
+<rect x="558" y="1489" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="590" cy="1530" r="15" fill="#23855D"/>
+<path d="M583 1530 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="783" y="1538" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">모임 제안 공유</text>
+<text x="770" y="1574" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">시간·장소·참석자 미리보기</text>
+<path d="M502 1544 H548" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(554 1544) rotate(-90)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M770 1489 V1439" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(770 1433) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<rect x="1038" y="1319" width="424" height="110" rx="19" fill="#E2F5EB" stroke="#75B897" stroke-width="2"/>
+<circle cx="1070" cy="1360" r="15" fill="#23855D"/>
+<path d="M1063 1360 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1263" y="1368" text-anchor="middle" font-size="27" font-weight="bold" fill="#104B35">일정 미리보기</text>
+<text x="1250" y="1404" text-anchor="middle" font-size="21" font-weight="normal" fill="#34584A">추천 일정 또는 확정한 예약 입력</text>
+<rect x="1038" y="1489" width="424" height="110" rx="19" fill="#13734F" stroke="#13734F" stroke-width="2"/>
+<circle cx="1070" cy="1530" r="15" fill="#189765"/>
+<path d="M1063 1530 l5 5 9 -10" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1263" y="1538" text-anchor="middle" font-size="27" font-weight="bold" fill="white">Google 캘린더 저장</text>
+<text x="1250" y="1574" text-anchor="middle" font-size="21" font-weight="normal" fill="#E7FFF2">Google 계정 연결 및 실제 저장 확인</text>
+<path d="M1250 1429 V1479" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(1250 1485) rotate(0)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M290 1599 V1630 H1010 V1374 H1028" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(1034 1374) rotate(-90)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<path d="M272 765 H308 M752 765 H788" fill="none" stroke="#F8F7F4" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M290 759 V771 M770 759 V771" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M276 765 H278 Q290 744 302 765 H304 M756 765 H758 Q770 744 782 765 H784" fill="none" stroke="#F8F7F4" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M78 1544 H37 V765 H278 Q290 744 302 765 H758 Q770 744 782 765 H1009 V843 H1028" fill="none" stroke="#65847B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path transform="translate(1034 843) rotate(-90)" fill="#65847B" d="M0 0 l-8 -14 h16z"/>
+<rect x="62" y="1666" width="1416" height="110" rx="18" fill="#EEEAE5" stroke="none" stroke-width="2"/>
+<text x="97" y="1711" text-anchor="start" font-size="23" font-weight="bold" fill="#791C39">검증 범위</text>
+<text x="264" y="1711" text-anchor="start" font-size="21" font-weight="normal" fill="#433B39">중앙도서관 앱 실행은 KW Meet 자체 APK에서 확인했습니다. 실제 현황 확인과 예약은 도서관 앱에서 진행합니다.</text>
+<text x="264" y="1748" text-anchor="start" font-size="21" font-weight="normal" fill="#433B39">KW Meet의 호실별 시간은 시연용이며, 확정한 예약은 사용자가 장소와 시간을 입력해 Google 캘린더에 저장합니다.</text>
+</svg>

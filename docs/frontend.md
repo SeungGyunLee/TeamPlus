@@ -1,8 +1,8 @@
 # TeamPlus 프론트엔드 개발 현황 및 API 연동 명세서
 
-![구현 상태별 KW Meet 앱 플로우](assets/frontend-flow.png)
+![KW Meet 최종 기능 구조도](../frontend/docs/kw-meet-final.png)
 
-[컬러 앱 플로우와 기능별 구현 상태표](frontend-flow.md) · [PR 개발 이력](frontend-changelog.md)
+[최종 검증 결과와 Android 화면](frontend-flow.md) · [PR 개발 이력](frontend-changelog.md)
 
 ## 프로젝트 개요
 
@@ -10,7 +10,7 @@ KW Meet은 팀원의 주간 시간표를 바탕으로 모임 시간과 장소를
 
 ## 기술 스택과 디렉터리
 
-React Native 0.86.3, React 19.2.3, TypeScript, Expo SDK 57, Expo Router, NativeWind, Reanimated, AsyncStorage를 사용합니다. Android 외부 앱과 캘린더에는 Expo IntentLauncher를 사용합니다. FastAPI와 SQLite는 기존 서버 구성을 사용합니다.
+React Native 0.86.3, React 19.2.3, TypeScript, Expo SDK 57, Expo Router, NativeWind, Reanimated, AsyncStorage를 사용합니다. 중앙도서관 앱 실행에는 Expo IntentLauncher를, Google 캘린더 연동에는 OAuth와 Expo WebBrowser를 사용합니다.
 
 | 위치 | 담당 |
 |---|---|
@@ -28,7 +28,7 @@ React Native 0.86.3, React 19.2.3, TypeScript, Expo SDK 57, Expo Router, NativeW
 
 홈에서 모임을 생성하고 팀원과 시간표를 관리합니다. 모임과 공강 화면에서 조건 입력으로 이동합니다. 시작일과 종료일을 선택한 뒤 서버가 추가 질문을 반환하면 답변을 이어 보냅니다. 조건 해석을 완료하면 해당 객체로 추천을 요청합니다. 결과는 서버가 보낸 점수, 시간, 추천 이유, 참석자, 조건 충족 및 일정 충돌을 표시합니다.
 
-추천 상세에서 장소 정보와 호실을 볼 수 있습니다. 중앙도서관 앱에서 실제 예약 가능 여부를 확인합니다. 캘린더 일정 작성은 선택 기능입니다. 앱이 날짜, 시작·종료 시간 및 위치를 외부 일정 작성 화면에 채웁니다. 사용자가 거기서 저장합니다. [중앙도서관 공식 안내](https://www.kw.ac.kr/ko/department/affiliated03.jsp) · [공식 Android 앱](https://play.google.com/store/apps/details?id=idoit.slpck.kwangwoon) · [Android 일정 작성 인텐트](https://developer.android.com/guide/components/intents-common#AddEvent)
+추천 상세에서 장소 정보와 호실을 볼 수 있습니다. 중앙도서관 앱에서 예약을 확정한 뒤 집현전 상세의 **확정한 집현전 예약 기록**에서 TeamPlus API의 호실을 선택하고 날짜와 시간을 입력합니다. 추천 상세에서는 추천 호실과 시간이 채워진 상태로 열 수 있습니다. Google 계정으로 연결한 뒤 앱에서 저장 결과를 확인할 수 있습니다. [중앙도서관 공식 안내](https://www.kw.ac.kr/ko/department/affiliated03.jsp) · [공식 Android 앱](https://play.google.com/store/apps/details?id=idoit.slpck.kwangwoon)
 
 모임 관리의 과제 공지 분석에서 제목과 공지를 제출하고, 추출 마감일과 출처, 중간 일정, 단계별 목적·우선순위·날짜 범위를 확인합니다. 사용자가 마감일을 확인하거나 고치면 서버가 범위를 갱신합니다. 단계의 권장 기간으로 추천 화면을 열 수 있습니다.
 
@@ -95,8 +95,8 @@ python -m uvicorn fixture_server:app --app-dir ../frontend/tests --host 127.0.0.
 
 추가 React 분석 규칙은 기존 AppProvider 초기화, Reanimated 공유 값 갱신, 시연 예약 화면의 현재 시각 조회를 지적합니다. 이 규칙은 저장소의 필수 검사로 설정돼 있지 않습니다.
 
-## 미구현과 후속 작업
+## 최종 연동 범위
 
-실제 집현전 예약과 완료 상태는 중앙도서관 앱에서 처리합니다. Google 캘린더는 일정 작성 양식으로 이동하며 사용자가 계정을 선택하고 저장합니다. 운영 비밀번호 찾기 메일은 메일 발송 설정 이후에 실제 수신을 확인할 수 있습니다.
+실제 집현전 현황 확인과 예약은 중앙도서관 앱에서 처리합니다. Google 캘린더는 OAuth로 직접 저장하거나 Google 일정 작성 화면을 열 수 있습니다. 비밀번호 재설정 인증 메일 수신을 확인했습니다.
 
 이번 개발 이슈와 PR은 [개발 이력](frontend-changelog.md)에서 확인할 수 있습니다.

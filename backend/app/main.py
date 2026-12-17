@@ -11,6 +11,7 @@ from app.routers import (
     assignments,
     auth,
     availability,
+    calendar,
     groups,
     places,
     recommendations,
@@ -80,7 +81,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for r in (auth, groups, availability, places, recommendations, assignments):
+for r in (auth, groups, availability, places, recommendations, assignments, calendar):
     app.include_router(r.router, prefix="/api")
 app.include_router(groups.invites_router, prefix="/api")
 

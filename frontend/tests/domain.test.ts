@@ -12,7 +12,7 @@ test('all 30 weekly blocks partition every member accurately', () => {
   const g = initialData().groups[0]!; const slots = availability(g);
   assert.equal(slots.length, 30);
   const mondayFirst = slots.find(s => s.key === '0-0')!;
-  assert.deepEqual(mondayFirst.available.map(m => m.name), ['서연']);
+  assert.deepEqual(mondayFirst.available.map(m => m.name), ['승균']);
   assert.equal(mondayFirst.unavailable.length, 2);
   assert.equal(slots.find(s => s.key === '1-2')!.count, 0);
   for (const s of slots) assert.equal(s.available.length + s.unavailable.length, g.members.length);
@@ -126,14 +126,34 @@ test('new-group name migration targets the correct group and preserves saved use
   storage.value = JSON.stringify(saved);
   const repo = new LocalRepository(storage);
   const migrated = await repo.load();
-  assert.deepEqual(migrated.groups[0]!.members.map(m => m.name), ['민서', '직접 바꾼 이름', '서연']);
-  assert.deepEqual(migrated.groups[1]!.members.map(m => m.name), ['건우', '승균', '휘서']);
+  assert.deepEqual(migrated.groups[0]!.members.map(m => m.name), ['휘서', '직접 바꾼 이름', '승균']);
+  assert.deepEqual(migrated.groups[1]!.members.map(m => m.name), ['휘서', '건우', '승균']);
   assert.deepEqual(migrated.groups[1]!.members.map(m => m.busy), saved.groups[1]!.members.map(m => m.busy));
   assert.deepEqual(migrated.groups[2], saved.groups[2]);
   assert.deepEqual(migrated.reservations, saved.reservations);
   assert.equal(migrated.theme, 'dark');
-  assert.equal(JSON.parse(storage.value!).seedNamesVersion, 2);
+  assert.equal(JSON.parse(storage.value!).seedNamesVersion, 3);
   migrated.groups[1]!.members[0]!.name = '직접 수정';
   await repo.save(migrated);
   assert.equal((await new LocalRepository(storage).load()).groups[1]!.members[0]!.name, '직접 수정');
+});
+
+
+test('v2 demo names change once by ID without replacing custom names or schedules', async () => {
+  const storage = new MemoryStorage();
+  const saved = initialData();
+  const members = saved.groups[0]!.members;
+  assert.deepEqual(members.map(m => m.name), ['휘서', '건우', '승균']);
+  saved.seedNamesVersion = 2;
+  members.forEach((m, i) => { m.name = ['민서', '준호', '서연'][i]!; });
+  members.reverse();
+  members[1]!.name = '내 이름';
+  storage.value = JSON.stringify(saved);
+  const repo = new LocalRepository(storage);
+  const updated = await repo.load();
+  assert.deepEqual(updated.groups[0]!.members.map(m => m.name), ['승균', '내 이름', '휘서']);
+  assert.deepEqual(updated.groups[0]!.members.map(m => m.busy), members.map(m => m.busy));
+  updated.groups[0]!.members[0]!.name = '서연';
+  await repo.save(updated);
+  assert.deepEqual(await repo.load(), updated);
 });

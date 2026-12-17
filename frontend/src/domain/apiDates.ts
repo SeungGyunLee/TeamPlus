@@ -19,7 +19,15 @@ export function recommendationRangeError(from: string, to: string, now = new Dat
 }
 
 export function calendarTimes(date: string, hour: number) {
-  if (!isIsoDate(date) || !Number.isInteger(hour) || hour < 9 || hour > 18) return null;
-  const start = Date.parse(date + 'T' + String(hour).padStart(2, '0') + ':00:00+09:00');
-  return { start, end: start + 60 * 60 * 1000 };
+  if (!Number.isInteger(hour) || hour < 9 || hour > 18) return null;
+  return calendarRange(date, String(hour).padStart(2, '0') + ':00', String(hour + 1) + ':00');
+}
+
+export function calendarRange(date: string, from: string, to: string) {
+  const clock = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+  if (!isIsoDate(date) || !clock.test(from) || !clock.test(to) || from >= to) return null;
+  return {
+    start: Date.parse(`${date}T${from}:00+09:00`),
+    end: Date.parse(`${date}T${to}:00+09:00`),
+  };
 }

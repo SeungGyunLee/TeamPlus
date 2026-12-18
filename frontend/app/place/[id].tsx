@@ -28,12 +28,12 @@ export default function PlaceDetail() {
     </View>
     <T size={16} style={{ lineHeight: 26 }}>{place.description}</T>
     <Card style={{ backgroundColor: c.warningBg, padding: 16, gap: 6 }}>
-      <T size={13} bold color={c.warning}>시연 데이터 안내</T><T size={13} color={c.warning}>{place.note}</T>
+      <T size={13} bold color={c.warning}>{api && place.reservable ? '이용 안내' : '시연 데이터 안내'}</T><T size={13} color={c.warning}>{place.note}</T>
     </Card>
     {place.reservable ? api ? <>
+      <RoomAvailability placeId={place.id}/>
       <LibraryLink/>
       <Button variant="outline" onPress={() => router.push({ pathname: '/calendar', params: { reservation: '1', placeId: place.id } })}>확정한 집현전 예약 기록</Button>
-      <RoomAvailability placeId={place.id}/>
     </> : <Button onPress={() => router.push('/booking')}>집현전 가상 예약하기</Button> : <Button variant="outline" onPress={() => router.push('/places')}>다른 공간 둘러보기</Button>}
   </Screen>;
 }

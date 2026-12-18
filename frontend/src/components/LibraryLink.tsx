@@ -24,7 +24,7 @@ export function LibraryLink() {
     void Linking.openURL(url).catch(() => setMessage('링크를 열 수 없어요. 브라우저 연결을 확인해 주세요.'));
   }
   return <>
-    <Button disabled={opening} onPress={openLibrary}>{android ? '집현전 실시간 현황·예약' : '중앙도서관 공식 안내'}</Button>
+    <Button disabled={opening} onPress={openLibrary}>{android ? '중앙도서관 앱에서 예약하기' : '중앙도서관 공식 안내'}</Button>
     {android && <T muted size={13}>중앙도서관 앱에서 확인해요. 앱이 없으면 Google Play로 이동합니다.</T>}
     {message && <T muted accessibilityRole="alert">{message}</T>}
     {android && <Button variant="outline" onPress={() => openUrl(LIBRARY_WEB)}>중앙도서관 공식 안내</Button>}

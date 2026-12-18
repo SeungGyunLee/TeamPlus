@@ -25,7 +25,7 @@ export default function RecommendationResults() {
       {result?.requestedSlot && !response.timePreferenceApplied && <T size={14} color={c.primary}>
         선택한 시간({result.requestedSlot})이 적용되지 않아 다른 시간대도 포함될 수 있어요.
       </T>}
-      <T size={13} muted>호실별 가능 시간은 시연용입니다. 실제 예약은 도서관 앱에서 확인해 주세요.</T>
+      <T size={13} muted>추천 이후 예약 현황이 바뀔 수 있어요. 예약은 중앙도서관 앱에서 진행해 주세요.</T>
       {response.reasonsSource === 'fallback' && <T muted>서버의 기본 추천 이유를 표시하고 있어요.</T>}
       {response.reasonsSource === 'partial' && <T muted>일부 추천에는 서버의 기본 이유가 표시돼요.</T>}
       {!response.candidates.length && <Empty title="맞는 장소를 찾지 못했어요" description="날짜 범위를 넓히거나 조건을 바꿔 다시 추천받아 보세요."/>}

@@ -4,7 +4,8 @@ import { CampusArt } from '../src/components/CampusArt';
 import { radius, useTheme } from '../src/theme/theme';
 import React, { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import { api } from '../src/data/api';
+import { router } from 'expo-router';
+import { api, liveRooms } from '../src/data/api';
 import { emailError, passwordError } from '../src/domain/auth';
 import { useAuth } from '../src/state/AuthProvider';
 import { useTask } from '../src/state/apiHooks';
@@ -81,6 +82,7 @@ export default function Login() {
       {step === 'login' && <Button variant="ghost" disabled={task.busy} onPress={() => changeStep('reset')}>비밀번호를 잊으셨나요?</Button>}
       {step !== 'email' && <Button variant="ghost" disabled={task.busy} onPress={() => changeStep('email')}>다른 이메일 사용</Button>}
     </Card>
+    {liveRooms && step === 'email' && <Button variant="outline" onPress={() => router.push('/booking')}>집현전 실시간 현황</Button>}
     <DataSource/>
     <T size={12} muted>{Platform.OS === 'web' ? '브라우저 미리보기의 로그인은 창을 새로 열면 다시 입력합니다.' : '로그인 정보는 이 기기의 보안 저장소에 보관됩니다.'}</T>
   </Screen>;

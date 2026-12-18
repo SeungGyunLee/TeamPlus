@@ -143,7 +143,7 @@ export function createApi(baseUrl: string, auth?: { getToken: () => string | nul
     const abort = () => controller.abort();
     options.signal?.addEventListener('abort', abort, { once: true });
     if (options.signal?.aborted) abort();
-    const timeout = setTimeout(abort, path.endsWith('/conditions') || options.method === 'POST' && /\/(recommendations|assignments)$/.test(path) ? 110_000 : 15_000);
+    const timeout = setTimeout(abort, path.endsWith('/conditions') || options.method === 'POST' && /\/(recommendations|assignments)$/.test(path) ? 110_000 : path.startsWith('/rooms/availability?') ? 35_000 : 15_000);
     try {
       const response = await fetch(baseUrl.replace(/\/+$/, '') + '/api' + path, {
         method: options.method ?? 'GET',
@@ -221,5 +221,6 @@ export function createApi(baseUrl: string, auth?: { getToken: () => string | nul
 
 export const apiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
 export const api = apiUrl ? createApi(apiUrl, authRuntime) : null;
+export const liveRooms = !!api && process.env.EXPO_PUBLIC_LIVE_ROOMS === '1';
 export const usesTestAi = !!api && process.env.EXPO_PUBLIC_TEST_AI === '1';
 export const usesGoogleCalendarSave = !!api && process.env.EXPO_PUBLIC_GOOGLE_CALENDAR_SAVE === '1';

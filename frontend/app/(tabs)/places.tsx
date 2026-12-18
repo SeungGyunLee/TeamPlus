@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { MapPin, Search, ChevronRight } from 'lucide-react-native';
 import { Badge, Entry, Touch, Segments, Empty, Field, Row, Screen, T } from '../../src/components/ui';
-import { api } from '../../src/data/api';
+import { api, liveRooms } from '../../src/data/api';
 import { RequestFeedback } from '../../src/components/ApiUi';
 import { useResource } from '../../src/state/apiHooks';
 import { useApp } from '../../src/state/AppProvider';
@@ -36,7 +36,7 @@ export default function Places() {
           </View>
           <View style={{ gap: 6 }}>
             <Row><T style={{ flex: 1 }} size={21} bold>{place.name}</T>
-              {place.reservable && <T size={13} color={c.primary} bold>{api ? '호실 정보' : '가상 예약 가능'}</T>}
+              {place.reservable && <T size={13} color={c.primary} bold>{liveRooms ? '실시간 현황' : api ? '호실 정보' : '가상 예약 가능'}</T>}
               <ChevronRight color={c.primary} size={18}/>
             </Row>
             <Row style={{ gap: 6 }}><MapPin color={c.muted} size={15}/><T muted size={14} style={{ flex: 1 }}>{place.location}</T></Row>
@@ -44,6 +44,6 @@ export default function Places() {
           <Row style={{ flexWrap: 'wrap', gap: 6 }}>{place.tags.map(tag => <Badge tone="muted" key={tag}>{tag}</Badge>)}</Row>
         </Touch>
       </Entry>)}
-    <T size={12} muted>장소 정보는 시연용입니다. 예약 가능 여부는 중앙도서관 앱에서 확인해 주세요.</T>
+    <T size={12} muted>{liveRooms ? '집현전 예약은 중앙도서관 앱에서 진행해 주세요. 그 외 장소는 시연용입니다.' : '장소 정보는 시연용입니다. 예약 가능 여부는 중앙도서관 앱에서 확인해 주세요.'}</T>
   </Screen>;
 }

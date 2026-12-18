@@ -7,7 +7,7 @@ import { Row, Touch, Badge, Button, Card, Loading, T } from './ui';
 
 export function DataSource() {
   if (api && !usesTestAi) return null;
-  return <Badge tone={api ? 'primary' : 'muted'}>{api ? '로컬 서버 · AI 테스트 응답' : '기기 내 시연 데이터'}</Badge>;
+  return <Badge tone={api ? 'primary' : 'muted'}>{api ? '로컬 서버 · AI 테스트 응답' : '기기 내 예시 데이터'}</Badge>;
 }
 
 export function RequestFeedback({ loading, error, retry }: { loading?: boolean; error?: string; retry?: () => void }) {

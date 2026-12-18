@@ -5,7 +5,7 @@ export interface Member { id: string; name: string; userId?: string | null; emai
 export interface Group { id: string; name: string; ownerId: string; inviteCode: string | null; members: Member[]; updatedAt: string }
 export interface Reservation { id: string; groupId: string; groupName: string; roomId: string; date: string; hour: number; status: 'active' | 'cancelled'; createdAt: string }
 export interface AppData { version: 1; seedNamesVersion?: 1 | 2 | 3; groups: Group[]; reservations: Reservation[]; theme: ThemeMode }
-export interface Place { id: string; name: string; category: '교내' | '카페'; location: string; capacity: number; tags: string[]; description: string; note: string; reservable: boolean }
+export interface Place { id: string; name: string; category: '교내' | '카페'; location: string; capacity?: number; tags: string[]; description: string; note: string; reservable: boolean }
 export interface Room { id: string; name: string; capacity: number }
 export const NEW_GROUP_MEMBER_NAMES = ['휘서', '건우', '승균'] as const;
 export const DAYS = ['월', '화', '수', '목', '금'];

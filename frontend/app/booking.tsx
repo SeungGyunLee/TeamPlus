@@ -2,7 +2,7 @@ import { People } from '../src/components/People';
 import { CalendarDays, Clock3, Ticket, TriangleAlert } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 
 import { Touch, Button, Card, Chip, Empty, Entry, Row, Screen, Section, T } from '../src/components/ui';
 import { Confirm } from '../src/components/Confirm';
@@ -11,10 +11,12 @@ import { useTheme } from '../src/theme/theme';
 import { book, isOccupied } from '../src/domain/booking';
 import { dateAt, HOURS, hourLabel, localDate, ROOMS } from '../src/domain/model';
 import { api } from '../src/data/api';
+import { RoomAvailability } from '../src/components/RoomAvailability';
 import { LibraryLink } from '../src/components/LibraryLink';
 
 export default function Booking() {
-  if (api) return <Screen back title="집현전 예약"><T muted>집현전 예약은 중앙도서관 앱에서 진행해 주세요.</T><LibraryLink/></Screen>;
+  const params = useLocalSearchParams<{ date?: string; room?: string }>();
+  if (api) return <Screen back title="집현전"><RoomAvailability placeId="jiphyeon" initialDate={params.date} initialRoom={params.room}/><LibraryLink/></Screen>;
   return <DemoBooking/>;
 }
 

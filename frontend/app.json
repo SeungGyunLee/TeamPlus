@@ -2,11 +2,12 @@
   "expo": {
     "name": "KW Meet",
     "slug": "kw-meet",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "scheme": "kwmeet",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "android": {
+      "versionCode": 2,
       "package": "kr.kwmeet.campus",
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {

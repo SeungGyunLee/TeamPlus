@@ -11,6 +11,7 @@ import { LibraryLink } from '../../src/components/LibraryLink';
 export default function Reservations() {
   if (api) return <Screen back title="예약 확인">
     <Empty title="집현전 예약 확인" description="예약 내역은 광운대학교 중앙도서관 앱에서 확인할 수 있어요."/>
+    <Button variant="outline" onPress={() => router.push('/booking')}>호실별 현황 보기</Button>
     <LibraryLink/>
     <Button variant="ghost" onPress={() => router.replace('/places')}>장소 둘러보기</Button>
   </Screen>;

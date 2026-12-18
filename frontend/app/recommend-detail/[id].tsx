@@ -23,7 +23,7 @@ export default function RecommendationDetail() {
     <Match candidate={candidate} rank={(result?.response.candidates.indexOf(candidate) ?? 0) + 1} detail/>
     <RequestFeedback loading={place.loading} error={place.error} retry={place.reload}/>
     {place.value && <Card><T bold>{place.value.name} · {candidate.room.name}</T><T>{place.value.location}</T><T>{place.value.description}</T><T muted>{place.value.note}</T></Card>}
-    <T muted>표시된 호실과 가능 시간은 시연용입니다. 실제 예약과 현황 확인은 중앙도서관 앱에서 진행해 주세요.</T>
+    <Button variant="outline" onPress={() => router.push({ pathname: '/booking', params: { date: candidate.date, room: candidate.room.id } })}>추천 날짜의 호실 현황 보기</Button>
     <LibraryLink/>
     <RequestFeedback loading={group.loading} error={group.error} retry={group.reload}/>
     <Button variant="outline" disabled={!group.group || group.loading || !!group.error} onPress={() => {

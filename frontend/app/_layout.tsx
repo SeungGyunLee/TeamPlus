@@ -26,10 +26,11 @@ function Content() {
   if (api && !auth.ready) return <Screen title="로그인 확인">{auth.restoreError ? <><T accessibilityRole="alert">{auth.restoreError}</T><Button onPress={() => void auth.restore()}>로그인 다시 확인</Button><Button variant="outline" onPress={() => void auth.clearLocal()}>이 기기에서 로그아웃</Button></> : <Loading/>}</Screen>;
   return <><StatusBar style={isDark ? 'light' : 'dark'}/>{Platform.OS === 'android' && <NavigationBar style={isDark ? 'light' : 'dark'}/>}<Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background }, animation: 'slide_from_right' }}>
     <Stack.Protected guard={!api || !!auth.session}>
-      <Stack.Screen name="(tabs)"/><Stack.Screen name="group/[id]"/><Stack.Screen name="timetable/[id]"/><Stack.Screen name="availability/[id]"/><Stack.Screen name="place/[id]"/><Stack.Screen name="booking"/>
+      <Stack.Screen name="(tabs)"/><Stack.Screen name="group/[id]"/><Stack.Screen name="timetable/[id]"/><Stack.Screen name="availability/[id]"/><Stack.Screen name="place/[id]"/>
       <Stack.Screen name="recommend/[id]"/><Stack.Screen name="recommend-results/[id]"/><Stack.Screen name="recommend-detail/[id]"/><Stack.Screen name="assignments/[id]"/><Stack.Screen name="assignment/[id]"/><Stack.Screen name="calendar"/><Stack.Screen name="share"/><Stack.Screen name="invites"/>
     </Stack.Protected>
     <Stack.Protected guard={!!api && !auth.session}><Stack.Screen name="login"/></Stack.Protected>
+    <Stack.Screen name="booking"/>
   </Stack>
     {(saveError || saving) && <View accessibilityLiveRegion="polite" style={{ backgroundColor: saveError ? c.warningBg : c.surface, padding: 12, borderTopWidth: 1, borderColor: c.border }}><T size={12} color={saveError ? c.warning : c.muted}>{saveError ?? '변경사항 저장 중…'}</T>{saveError && <Button size="sm" variant="ghost" onPress={retrySave}>저장 다시 시도</Button>}</View>}<PortalHost/></>;
 }

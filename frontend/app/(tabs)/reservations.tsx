@@ -22,7 +22,7 @@ function DemoReservations() {
   const { data, update } = useApp(); const [filter, setFilter] = useState<'active' | 'cancelled'>('active'); const [cancelId, setCancelId] = useState<string | null>(null);
   const items = data?.reservations.filter(r => r.status === filter) ?? [];
   return <Screen title="내 가상 예약"><Segments labels={['예약 내역','취소 내역']} index={filter === 'active' ? 0 : 1} onChange={i => setFilter(i ? 'cancelled' : 'active')}/>
-    <T size={13} muted>이 기기에서 만든 시연용 예약입니다. 실제 집현전 예약은 도서관 앱에서 확인해 주세요.</T>
+    <T size={13} muted>이 기기에서 만든 가상 예약입니다. 실제 집현전 예약은 도서관 앱에서 확인해 주세요.</T>
     {!items.length && <Empty title={filter === 'active' ? '아직 예약한 공간이 없어요' : '취소한 예약이 없어요'} description={filter === 'active' ? '장소 탐색에서 집현전을 선택해 가상 예약을 시작해 보세요.' : '취소한 예약은 이곳에 기록됩니다.'}/>}
     {items.map(r => <Card key={r.id}><Badge tone={r.status === 'active' ? 'success' : 'muted'}>{r.status === 'active' ? '가상 예약 확정' : '취소 완료'}</Badge><T size={23} bold>집현전 {ROOMS.find(room => room.id === r.roomId)?.name ?? r.roomId}</T><T>{r.date} · {hourLabel(r.hour)}</T><T size={13} muted>{r.groupName}</T><T size={10} muted>예약 번호 {r.id}</T>{r.status === 'active' && <Button variant="outline" onPress={() => setCancelId(r.id)}>예약 취소</Button>}</Card>)}
     <Button variant="outline" onPress={() => router.push('/places')}>공간 둘러보기</Button>

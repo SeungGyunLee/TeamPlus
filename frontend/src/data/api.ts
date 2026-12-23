@@ -1,5 +1,6 @@
 import type { Day, Group, Member, Place, SlotKey } from '../domain/model';
 import type { AuthSession, AuthUser, Invite } from '../domain/auth';
+import { cafes, campusPlaces, placeInfo } from './cafes';
 import { authRuntime } from './authRuntime';
 
 export interface AvailabilityBlock {
@@ -143,7 +144,8 @@ export function createApi(baseUrl: string, auth?: { getToken: () => string | nul
     const abort = () => controller.abort();
     options.signal?.addEventListener('abort', abort, { once: true });
     if (options.signal?.aborted) abort();
-    const timeout = setTimeout(abort, path.endsWith('/conditions') || options.method === 'POST' && /\/(recommendations|assignments)$/.test(path) ? 110_000 : path.startsWith('/rooms/availability?') ? 35_000 : 15_000);
+    const directoryRequest = /^\/(places|rooms)(?:\/|$)/.test(path);
+    const timeout = setTimeout(abort, path.endsWith('/conditions') || options.method === 'POST' && /\/(recommendations|assignments)$/.test(path) ? 110_000 : directoryRequest ? 35_000 : 15_000);
     try {
       const response = await fetch(baseUrl.replace(/\/+$/, '') + '/api' + path, {
         method: options.method ?? 'GET',
@@ -195,8 +197,13 @@ export function createApi(baseUrl: string, auth?: { getToken: () => string | nul
     updateMember: (groupId: string, id: string, body: MemberInput) => request<Member>(member(groupId, id), { method: 'PATCH', body }),
     deleteMember: (groupId: string, id: string) => request<void>(member(groupId, id), { method: 'DELETE' }),
     availability: (id: string, signal?: AbortSignal) => request<AvailabilityResponse>(group(id) + '/availability', { signal }),
-    places: (signal?: AbortSignal) => request<Place[]>('/places', { signal }),
-    place: (id: string, signal?: AbortSignal) => request<Place>('/places/' + segment(id), { signal }),
+    places: (signal?: AbortSignal) => request<Place[]>('/places', { signal }).then(campusPlaces),
+    place: (id: string, signal?: AbortSignal) => {
+      const cafe = cafes.find(item => item.id === id);
+      if (cafe) return Promise.resolve(cafe);
+      if (id === 'cafe') return Promise.reject(new ApiError('카페 목록에서 매장을 다시 선택해 주세요.'));
+      return request<Place>('/places/' + segment(id), { signal }).then(placeInfo);
+    },
     rooms: (signal?: AbortSignal) => request<ApiRoom[]>('/rooms', { signal }),
     beginGoogleCalendarSave: (event: GoogleCalendarEvent) =>
       request<GoogleCalendarRequest>('/calendar/google', { method: 'POST', body: event }),
